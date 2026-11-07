@@ -118,6 +118,9 @@ resident-evil-network/
     <td align="center" width="160">
       <a href="https://github.com/0lake"><img src="https://github.com/0lake.png?size=96" width="72" height="72" alt="0lake"><br><sub><b>@0lake</b></sub></a>
     </td>
+    <td align="center" width="160">
+      <a href="https://github.com/jacoliks"><img src="https://github.com/jacoliks.png?size=96" width="72" height="72" alt="jacoliks"><br><sub><b>@jacoliks</b></sub></a>
+    </td>
   </tr>
 </table>
 
