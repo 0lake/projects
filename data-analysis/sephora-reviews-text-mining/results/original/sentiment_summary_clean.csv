@@ -1,0 +1,24 @@
+is_complaint,n,type,complaint_type,skin_type_clean
+FALSE,503850,is_complaint,NA,NA
+TRUE,346603,is_complaint,NA,NA
+NA,58934,complaint_type,акне/поры,NA
+NA,3984,complaint_type,акне/поры; раздражение/аллергия,NA
+NA,11465,complaint_type,жирность/блеск,NA
+NA,6915,complaint_type,жирность/блеск; акне/поры,NA
+NA,459,complaint_type,жирность/блеск; акне/поры; раздражение/аллергия,NA
+NA,824,complaint_type,жирность/блеск; раздражение/аллергия,NA
+NA,11382,complaint_type,раздражение/аллергия,NA
+NA,118383,complaint_type,сухость/шелушение,NA
+NA,14822,complaint_type,сухость/шелушение; акне/поры,NA
+NA,1545,complaint_type,сухость/шелушение; акне/поры; раздражение/аллергия,NA
+NA,12122,complaint_type,сухость/шелушение; жирность/блеск,NA
+NA,2846,complaint_type,сухость/шелушение; жирность/блеск; акне/поры,NA
+NA,271,complaint_type,сухость/шелушение; жирность/блеск; акне/поры; раздражение/аллергия,NA
+NA,651,complaint_type,сухость/шелушение; жирность/блеск; раздражение/аллергия,NA
+NA,5864,complaint_type,сухость/шелушение; раздражение/аллергия,NA
+NA,599986,complaint_type,NA,NA
+NA,97502,skin_type,NA,NA
+NA,417095,skin_type,NA,combination
+NA,142144,skin_type,NA,dry
+NA,101766,skin_type,NA,normal
+NA,91946,skin_type,NA,oily

@@ -1,0 +1,342 @@
+---
+title: "Анализ коллокаций"
+output: html_document
+---
+
+# Libraries
+```{r}
+# Подключаем библиотеки для анализа текста и данных
+library(tidyverse)
+library(quanteda)
+library(quanteda.textstats)
+library(igraph)
+library(ggraph)
+library(readr)
+```
+
+# Load Data
+```{r}
+# Загружаем исходные данные
+data_full <- read_csv("data_full_v3.csv")
+candidate_words <- read_csv("candidate_words.csv")
+lexicon <- read_csv("lexicon.csv")
+
+# Загружаем заранее рассчитанные объекты
+sentiment_scores <- readRDS("sentiment_scores.RDS")
+frequency_analysis <- readRDS("frequency_analysis.RDS")
+```
+
+# Data Overview
+```{r}
+# Смотрим структуру данных
+glimpse(data_full)
+glimpse(sentiment_scores)
+```
+
+# Sentiment Summary
+```{r}
+# Считаем распределение жалоб
+complaint_dist <- sentiment_scores %>%
+  count(is_complaint)
+
+# Считаем типы жалоб
+complaint_type_dist <- sentiment_scores %>%
+  count(complaint_type)
+
+# Считаем распределение по типу кожи
+skin_type_dist <- sentiment_scores %>%
+  count(skin_type_clean)
+
+# Объединяем всё в одну таблицу
+sentiment_summary <- bind_rows(
+  complaint_dist %>% mutate(type = "is_complaint"),
+  complaint_type_dist %>% mutate(type = "complaint_type"),
+  skin_type_dist %>% mutate(type = "skin_type")
+)
+```
+
+# Frequency Table
+```{r}
+# Смотрим структуру частот
+str(frequency_analysis)
+
+# Собираем таблицу частот
+frequency_table <- bind_rows(frequency_analysis, .id = "source")
+```
+
+# Text Preprocessing
+```{r}
+# Создаём корпус текста
+corp <- corpus(data_full, text_field = "review_text")
+
+# Токенизация текста
+tokens <- tokens(corp,
+                 remove_punct = TRUE,
+                 remove_numbers = TRUE) %>%
+  tokens_tolower()
+```
+
+# Initial Dictionaries
+```{r}
+# Берём слова жалоб (первичная версия)
+complaint_words <- candidate_words$stem %>%
+  na.omit() %>%
+  unique()
+
+# Достаём ингредиенты
+ingredients <- data_full %>%
+  select(ingredients_clean) %>%
+  separate_rows(ingredients_clean, sep = ",") %>%
+  mutate(ingredients = str_trim(ingredients_clean)) %>%
+  pull(ingredients_clean) %>%
+  unique()
+```
+
+# Reprocessing Text
+```{r}
+# Повторно создаём корпус
+corp <- corpus(data_full, text_field = "review_text")
+
+# Повторная токенизация + стемминг
+tokens <- tokens(corp,
+                 remove_punct = TRUE,
+                 remove_numbers = TRUE) %>%
+  tokens_tolower() %>%
+  tokens_wordstem()
+```
+
+# Refined Dictionaries
+```{r}
+# Фильтруем слова жалоб по logratio
+complaint_words <- candidate_words %>%
+  filter(logratio > 3) %>%
+  pull(stem) %>%
+  na.omit() %>%
+  .[. != ""] %>%       
+  unique()
+
+# Чистим ингредиенты
+ingredients_clean <- data_full %>%
+  select(ingredients_clean) %>%
+  mutate(ingredients_clean = str_trim(ingredients_clean)) %>%
+  mutate(ingredients_clean = str_to_lower(ingredients_clean)) %>%
+  mutate(ingredients_clean = str_remove_all(ingredients_clean, "\\(.*?\\)")) %>%
+  mutate(ingredients_clean = str_replace_all(ingredients_clean, "/", " ")) %>%
+  mutate(ingredients_clean = str_squish(ingredients_clean)) %>%
+  pull(ingredients_clean) %>%
+  na.omit() %>%
+  .[. != ""] %>%      
+  unique()
+```
+
+# Target Words
+```{r}
+# Объединяем ингредиенты и слова жалоб
+target_words <- c(ingredients, complaint_words)
+
+# Чистим список
+target_words <- target_words %>%
+  na.omit() %>%
+  .[. != ""] %>%
+  unique()
+```
+
+# DFM Preparation
+```{r}
+# Оставляем только нужные слова (dfm пока ещё не создан)
+dfm_trimmed <- dfm_keep(
+  dfm_mat,
+  pattern = target_words,
+  valuetype = "fixed"
+)
+```
+
+# Create DFM
+```{r}
+# Снова создаём корпус и токены
+corp <- corpus(data_full, text_field = "review_text")
+
+tokens <- tokens(corp,
+                 remove_punct = TRUE,
+                 remove_numbers = TRUE) %>%
+  tokens_tolower() %>%
+  tokens_wordstem()
+
+# Создаём матрицу документ-терм
+dfm_mat <- dfm(tokens)
+```
+
+# Final DFM
+```{r}
+# Оставляем только слова из target_words
+target_words <- intersect(target_words, featnames(dfm_mat))
+
+dfm_trimmed <- dfm_keep(
+  dfm_mat,
+  pattern = target_words,
+  valuetype = "fixed"
+)
+
+# Убираем редкие слова
+dfm_trimmed <- dfm_trim(dfm_trimmed, min_termfreq = 5)
+```
+
+# Co-occurrence Matrix
+```{r}
+# Строим матрицу совместной встречаемости
+fcm_mat <- fcm(
+  tokens,
+  context = "window",
+  window = 5,
+  tri = FALSE
+)
+
+# Оставляем только нужные слова
+fcm_mat <- fcm_select(
+  fcm_mat,
+  pattern = target_words,
+  valuetype = "fixed"
+)
+```
+
+# Manual PMI Calculation
+```{r}
+# Переводим в матрицу
+fcm_matrix <- as.matrix(fcm_mat)
+
+# Общая сумма
+total <- sum(fcm_matrix)
+
+# Считаем суммы по строкам и столбцам
+row_sums <- rowSums(fcm_matrix)
+col_sums <- colSums(fcm_matrix)
+
+# Создаём пустую матрицу PMI
+pmi_matrix <- matrix(0, nrow = nrow(fcm_matrix), ncol = ncol(fcm_matrix))
+rownames(pmi_matrix) <- rownames(fcm_matrix)
+colnames(pmi_matrix) <- colnames(fcm_matrix)
+
+# Считаем PMI вручную
+for (i in 1:nrow(fcm_matrix)) {
+  for (j in 1:ncol(fcm_matrix)) {
+    if (fcm_matrix[i, j] > 0) {
+      p_ij <- fcm_matrix[i, j] / total
+      p_i <- row_sums[i] / total
+      p_j <- col_sums[j] / total
+      
+      pmi_matrix[i, j] <- log2(p_ij / (p_i * p_j))
+    }
+  }
+}
+```
+
+# Cosine Similarity
+```{r}
+# Считаем косинусную близость
+pmi <- textstat_simil(fcm_mat, method = "cosine")
+
+# Преобразуем в датафрейм
+pmi_df <- as.data.frame(as.matrix(pmi))
+```
+
+# PMI Table
+```{r}
+# Делаем длинную таблицу
+pmi_long <- pmi_df %>%
+  rownames_to_column("ingredient") %>%
+  pivot_longer(-ingredient,
+               names_to = "complaint_word",
+               values_to = "pmi") %>%
+  filter(
+    ingredient %in% ingredients,
+    complaint_word %in% complaint_words
+  ) %>%
+  filter(!is.na(pmi)) %>%
+  arrange(desc(pmi))
+```
+
+# Top Pairs
+```{r}
+# Берём топ-20 связей
+top_pairs <- pmi_long %>%
+  slice_max(order_by = pmi, n = 20)
+```
+
+# Network Graph
+```{r}
+# Строим граф
+graph <- graph_from_data_frame(top_pairs, directed = FALSE)
+
+plot <- ggraph(graph, layout = "fr") +
+  geom_edge_link(aes(width = pmi), alpha = 0.8) +
+  geom_node_point(size = 5) +
+  geom_node_text(aes(label = name), repel = TRUE) +
+  theme_minimal()
+```
+
+# Export Results
+```{r}
+# Сохраняем результаты
+ggsave("network_graph.png", plot = plot, width = 10, height = 8)
+
+write_csv(pmi_long, "pmi_results.csv")
+write_csv(sentiment_summary, "sentiment_summary.csv")
+write_csv(frequency_table, "frequency_table.csv")
+```
+
+# Debug Info
+```{r}
+# Проверяем данные
+cat("Complaint words:", length(complaint_words), "\n")
+cat("Ingredients:", length(ingredients), "\n")
+cat("Target words:", length(target_words), "\n")
+
+cat("NA in target_words:", sum(is.na(target_words)), "\n")
+cat("Empty strings:", sum(target_words == ""), "\n")
+
+cat("Intersection sample:\n")
+print(head(intersect(featnames(dfm_mat), complaint_words), 20))
+```
+
+# Cleaning Results
+```{r}
+# Подключаем библиотеки для очистки
+library(dplyr)
+library(tidyr)
+library(readr)
+library(janitor)
+library(stringr)
+
+# Загружаем результаты
+freq <- read_csv("frequency_table.csv")
+pmi <- read_csv("pmi_results.csv")
+sentiment <- read_csv("sentiment_summary.csv")
+
+# Чистим frequency
+freq_clean <- freq %>%
+  clean_names() %>%
+  mutate(across(where(is.character), str_trim)) %>%
+  filter(!if_all(everything(), is.na)) %>%
+  filter(source != "summary") %>%
+  filter(!is.na(count) | !is.na(total_reviews))
+
+# Чистим pmi
+pmi_clean <- pmi %>%
+  clean_names() %>%
+  mutate(across(where(is.character), str_trim)) %>%
+  filter(!is.na(pmi)) %>%
+  distinct()
+
+# Чистим sentiment
+sentiment_clean <- sentiment %>%
+  clean_names() %>%
+  mutate(across(where(is.character), str_trim)) %>%
+  mutate(is_complaint = as.logical(is_complaint)) %>%
+  filter(!if_all(everything(), is.na)) %>%
+  filter(!is.na(n))
+
+# Сохраняем очищенные данные
+write_csv(freq_clean, "frequency_table_clean.csv")
+write_csv(pmi_clean, "pmi_results_clean.csv")
+write_csv(sentiment_clean, "sentiment_summary_clean.csv")
+```

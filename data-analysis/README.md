@@ -24,6 +24,26 @@
 <table>
   <tr>
     <td width="46%">
+      <a href="./sephora-reviews-text-mining">
+        <img src="sephora-reviews-text-mining/assets/banner.svg?v=1" alt="Ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
+      </a>
+    </td>
+    <td>
+      <h3><a href="./sephora-reviews-text-mining">Ингредиенты косметики и жалобы на кожу</a></h3>
+      <p>Текст-майнинг 850 тысяч отзывов Sephora на R: log-odds, словарь жалоб, тепловые карты, коллокации. Плюс перепроверка выводов на Python: сравнение на уровне продуктов, Манн-Уитни, поправка на множественные сравнения. Командный проект.</p>
+      <p>
+        <img src="https://img.shields.io/badge/R-276DC3?style=flat-square&logo=r&logoColor=white" alt="R">
+        <img src="https://img.shields.io/badge/tidytext-6E4FB3?style=flat-square" alt="tidytext">
+        <img src="https://img.shields.io/badge/quanteda-B9A4FF?style=flat-square" alt="quanteda">
+        <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+      </p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="46%">
       <a href="./movies-cleaning-clustering">
         <img src="movies-cleaning-clustering/assets/banner.svg?v=12" alt="Фильмы: очистка на R и сравнение алгоритмов кластеризации" width="100%">
       </a>
