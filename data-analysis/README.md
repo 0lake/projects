@@ -24,6 +24,26 @@
 <table>
   <tr>
     <td width="46%">
+      <a href="./kion-user-behavior">
+        <img src="kion-user-behavior/assets/banner.svg?v=1" alt="Поведение пользователей онлайн-кинотеатра KION" width="100%">
+      </a>
+    </td>
+    <td>
+      <h3><a href="./kion-user-behavior">Кто и как смотрит KION</a></h3>
+      <p>Проверка пяти гипотез о поведении зрителей онлайн-кинотеатра на Python: Краскел-Уоллис, Манн-Уитни, Спирмен, хи-квадрат и размеры эффектов к каждому тесту. Переписан с R. Командный проект, моя часть: вопросы о доходе и о выборе между фильмами и сериалами.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+        <img src="https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white" alt="pandas">
+        <img src="https://img.shields.io/badge/SciPy-8CAAE6?style=flat-square&logo=scipy&logoColor=white" alt="SciPy">
+        <img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest">
+      </p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="46%">
       <a href="./sephora-reviews-text-mining">
         <img src="sephora-reviews-text-mining/assets/banner.svg?v=2" alt="Ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
       </a>
