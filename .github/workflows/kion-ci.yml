@@ -1,0 +1,28 @@
+name: kion-user-behavior
+
+on:
+  push:
+    paths:
+      - "data-analysis/kion-user-behavior/**"
+      - ".github/workflows/kion-ci.yml"
+  pull_request:
+    paths:
+      - "data-analysis/kion-user-behavior/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: data-analysis/kion-user-behavior
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - run: python -m kion_analysis figures --out /tmp/figures

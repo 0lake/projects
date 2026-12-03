@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kion-analysis"
+version = "2.0.0"
+description = "Statistical analysis of KION online cinema user behaviour"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0", "numpy", "scipy", "matplotlib", "openpyxl"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
