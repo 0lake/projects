@@ -16,9 +16,29 @@
 
 ## Привет, я Олег
 
-Учусь на 4 курсе бизнес-информатики в Университете ИТМО. Я бизнес-продуктовый аналитик: смотрю на продукт через экономику бизнеса, проверяю гипотезы на данных, пишу требования, проектирую API и планирую A/B-тесты. Здесь собраны мои проекты: бизнес-продуктовая аналитика, анализ данных, инженерия данных и машинное обучение.
+Учусь на 4 курсе бизнес-информатики в Университете ИТМО. Я бизнес-продуктовый аналитик: смотрю на продукт через экономику бизнеса, проверяю гипотезы на данных, пишу требования, проектирую API и планирую A/B-тесты.
+
+Здесь 15 проектов: продуктовая аналитика, статистика и текст-майнинг, инженерия данных, машинное обучение, Java и математика в коде. У большинства есть тесты и CI, а в учебных работах я отдельно проверяю методику и честно пишу, где исходные выводы не подтвердились.
 
 ## Проекты
+
+| Проект | Область | Стек |
+|---|---|---|
+| [Т-Путешествия: трекер цен](./tbank-intensive) | продуктовая аналитика, PRD, A/B | R, Python, OpenAPI |
+| [Telco Churn](./ml/telco-churn-prediction) | прогноз оттока | scikit-learn, SHAP |
+| [Сеть персонажей Resident Evil](./data-analysis/resident-evil-network) | сетевой анализ | R, igraph |
+| [Кто и как смотрит KION](./data-analysis/kion-user-behavior) | статистические тесты | pandas, SciPy |
+| [Ингредиенты и жалобы на кожу](./data-analysis/sephora-reviews-text-mining) | текст-майнинг, NLP | pandas, Snowball, PMI |
+| [Семейство ARIMA: ВВП США](./ml/arima-gdp-forecasting) | временные ряды | sktime, statsmodels |
+| [Spark ETL](./data-engineering/spark-etl-star-schema) | ETL, витрины | Spark, PostgreSQL, ClickHouse, MongoDB |
+| [Article Search](./data-engineering/postgresql-article-search) | проектирование БД | PostgreSQL, PL/pgSQL |
+| [Flat Manager](./java/flat-collection-manager) | клиент-сервер | Java, JDBC |
+| [Area Checker](./java/web-area-checker) | веб на двух стеках | Servlets, JSF |
+| [Complex Plane](./math/complex-plane-fractals) | фракталы, конформные отображения | NumPy |
+| [Породы коз](./data-engineering/web-scraping-goat-breeds) | веб-скрейпинг | BeautifulSoup |
+| [Cave Schema](./data-engineering/postgresql-cave-schema) | проектирование БД | PostgreSQL |
+| [Фильмы: кластеризация](./data-analysis/movies-cleaning-clustering) | очистка и кластеризация | R, scikit-learn |
+| [Тарифы медстрахования](./ml/health-insurance-rate-modeling) | классификация и регрессия | scikit-learn |
 
 <table>
   <tr>
@@ -36,7 +56,7 @@
         <img src="https://img.shields.io/badge/A%2FB%20test-222222?style=flat-square" alt="A/B test">
         <img src="https://img.shields.io/badge/R-276DC3?style=flat-square&logo=r&logoColor=white" alt="R">
       </p>
-      <p><b>Результат на данных:</b> Т-Премиум это 36% аудитории, средний чек выше на 48%, заказов на пользователя 7,53 против 4,38.</p>
+      <p><b>Результат на данных:</b> Т-Премиум это 36% аудитории, средний чек выше на 48%, заказов на пользователя 7,53 против 4,38. Интенсив пройден, есть диплом выпускника.</p>
     </td>
   </tr>
 </table>
@@ -329,7 +349,7 @@
 
 ## Инструменты
 
-<img src="assets/tools.svg?v=14" alt="Инструменты: Python, pandas, NumPy, Matplotlib, Jupyter, BeautifulSoup, R, dplyr, ggplot2, igraph, scikit-learn, sktime, statsmodels, SHAP, Apache Spark, PostgreSQL, PL/pgSQL, ClickHouse, MongoDB, Docker, Java, Gradle, JDBC, Servlets, JSF, PrimeFaces, CDI, pytest, JUnit, GitHub Actions, A/B-тесты, PRD, CustDev, OpenAPI, Git" width="100%">
+<img src="assets/tools.svg?v=15" alt="Инструменты: Python, pandas, NumPy, SciPy, Matplotlib, Jupyter, NLP, log-odds, PMI, Mann-Whitney, chi-square, BeautifulSoup, R, dplyr, ggplot2, igraph, scikit-learn, sktime, statsmodels, SHAP, Apache Spark, PostgreSQL, PL/pgSQL, ClickHouse, MongoDB, Docker, Java, Gradle, JDBC, Servlets, JSF, PrimeFaces, CDI, pytest, JUnit, GitHub Actions, A/B-тесты, PRD, CustDev, OpenAPI, Git" width="100%">
 
 ## Структура
 
