@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg?v=2" alt="Skin Complaints: ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
+<img src="assets/banner.svg?v=3" alt="Skin Complaints: ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
 
 <br>
 
