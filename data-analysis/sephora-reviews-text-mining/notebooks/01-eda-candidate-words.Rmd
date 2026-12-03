@@ -1,0 +1,923 @@
+---
+title: "Подготовка данных, EDA и слова-кандидаты"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    theme: "readable"
+    highlight: "tango"
+    code_folding: hide
+    df_print: paged
+---
+
+```{r global-options, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 6,
+  fig.height = 4
+)
+par(cex.axis = 0.8)
+```
+
+# Инспекция данных
+## Подготовка среды и загрузка библиотек
+```{r eval=FALSE}
+install.packages(c("tidyverse", "tidytext", "arrow", 
+                   "textstem", "stringr", "tidylo",
+                   "data.table", "janitor", "knitr"))
+
+install.packages("skimr")
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,      # показываем код в документе
+  message = FALSE,  # скрываем служебные сообщения
+  warning = FALSE   # скрываем предупреждения
+)
+```
+
+
+```{r}
+library(tidyverse)
+library(arrow)
+
+# Define path
+base_path <- "data/raw/"
+
+# 1. List and combine all review files
+review_files <- list.files(path = base_path, 
+                           pattern = "reviews_.*\\.csv", 
+                           full.names = TRUE)
+
+raw_reviews <- review_files %>%
+  map_df(~read_csv(.x, col_types = cols(.default = "c")))
+
+# 2. Load product information
+raw_products <- read_csv(file.path(base_path, "product_info.csv"), 
+                         col_types = cols(.default = "c"))
+
+# 3. Join reviews with products to get the 'ingredients' column
+# We do this early so we can audit the raw ingredient strings
+df_raw <- raw_reviews %>%
+  left_join(raw_products, by = "product_id", suffix = c(".rev", ".prod"))
+
+print(paste("Total rows in merged data:", nrow(df_raw)))
+
+print("Sampling raw 'ingredients' strings for inspection")
+df_raw %>%
+  select(product_name.prod, ingredients) %>%
+  filter(!is.na(ingredients)) %>%
+  slice_head(n = 10) %>%
+  pull(ingredients)
+```
+```{r}
+library(tidyverse)
+library(data.table)
+
+DATA_DIR <- "data/raw/"
+```
+
+# Load Product Info
+```{r}
+product_info <- fread(file.path(DATA_DIR, "product_info.csv"), nrows = 5000)
+
+cat("Dimensions:", nrow(product_info), "rows x", ncol(product_info), "columns\n")
+cat("\nColumn names:\n")
+print(names(product_info))
+```
+
+# Column Types & Missing Values (Product Info)
+```{r}
+cat("Column types:\n")
+print(sapply(product_info, class))
+
+cat("\nMissing values per column:\n")
+print(colSums(is.na(product_info)))
+```
+
+# Sample Rows & Ingredients Preview
+```{r}
+cat("First 5 rows:\n")
+print(head(product_info, 5))
+
+cat("\nIngredients column sample (3 entries):\n")
+if ("ingredients" %in% names(product_info)) {
+  print(head(product_info$ingredients, 3))
+}
+```
+
+# Audit Review Files (Loop)
+```{r}
+review_files <- c(
+  "reviews_0-250.csv",
+  "reviews_250-500.csv",
+  "reviews_500-750.csv",
+  "reviews_750-1250.csv",
+  "reviews_1250-end.csv"
+)
+
+for (fname in review_files) {
+  fpath <- file.path(DATA_DIR, fname)
+  cat("\n---", fname, "---\n")
+  
+  df <- fread(fpath, nrows = 1000)
+  
+  cat("Columns:", paste(names(df), collapse = ", "), "\n")
+  cat("Missing values:\n")
+  print(colSums(is.na(df)))
+  
+  text_col <- names(df)[grep("review|text|comment", names(df), ignore.case = TRUE)][1]
+  if (!is.na(text_col)) {
+    cat("Review text sample (column:", text_col, "):\n")
+    print(head(df[[text_col]], 3))
+    
+    char_counts <- nchar(as.character(df[[text_col]]))
+    cat("Text length - Min:", min(char_counts, na.rm = TRUE),
+        "| Max:", max(char_counts, na.rm = TRUE),
+        "| Median:", median(char_counts, na.rm = TRUE), "\n")
+    cat("Too short (<10 char):", sum(char_counts < 10, na.rm = TRUE), "\n")
+  }
+  
+  skin_col <- names(df)[grep("skin", names(df), ignore.case = TRUE)][1]
+  if (!is.na(skin_col)) {
+    cat("Unique skin_type values:\n")
+    print(table(df[[skin_col]], useNA = "always"))
+  }
+  
+  rating_col <- names(df)[grep("rating|score|star", names(df), ignore.case = TRUE)][1]
+  if (!is.na(rating_col)) {
+    cat("Rating distribution:\n")
+    print(table(df[[rating_col]], useNA = "always"))
+  }
+}
+```
+
+# Check Duplicates
+```{r}
+df_sample <- fread(file.path(DATA_DIR, "reviews_0-250.csv"), nrows = 5000)
+
+cat("Duplicates in first 5000 rows:", sum(duplicated(df_sample)), "\n")
+cat("Audit complete.\n")
+```
+
+#cleanign data
+
+```{r}
+reviews_raw <- map_dfr(review_files, function(fname) {
+  fread(file.path(DATA_DIR, fname), encoding = "UTF-8")
+})
+
+cat("Total rows:", nrow(reviews_raw), "\n")
+cat("Total columns:", ncol(reviews_raw), "\n")
+```
+
+
+```{r}
+reviews_clean <- reviews_raw %>%
+  select(-V1) %>%
+  filter(!is.na(review_text), nchar(review_text) >= 10)
+  
+cat("Rows after filter:", nrow(reviews_clean), "\n")
+```
+
+
+```{r}
+reviews_clean <- reviews_clean %>%
+  distinct(author_id, product_id, review_text, .keep_all = TRUE)
+
+cat("Rows after removing duplicates:", nrow(reviews_clean), "\n")
+```
+
+
+```{r}
+reviews_clean <- reviews_clean %>%
+  mutate(skin_type_clean = case_when(
+    skin_type == ""            ~ NA_character_,
+    skin_type == "notSureST"   ~ NA_character_,
+    skin_type == "fairLight"   ~ "fair-light",
+    skin_type == "lightMedium" ~ "light-medium",
+    skin_type == "mediumTan"   ~ "medium-tan",
+    TRUE                       ~ skin_type
+  ))
+
+table(reviews_clean$skin_type_clean, useNA = "always")
+```
+
+
+```{r}
+reviews_clean <- reviews_clean %>%
+  mutate(is_recommended = case_when(
+    !is.na(is_recommended) ~ is_recommended,
+    rating >= 4            ~ 1L,
+    rating <= 2            ~ 0L,
+    TRUE                   ~ NA_integer_
+  ))
+
+cat("Remaining NA in is_recommended:", sum(is.na(reviews_clean$is_recommended)), "\n")
+```
+
+```{r}
+reviews_clean <- reviews_clean %>%
+  mutate(
+    review_length   = nchar(review_text),
+    submission_time = as.POSIXct(submission_time, format = "%Y-%m-%dT%H:%M:%S"),
+    review_year     = year(submission_time),
+    review_month    = month(submission_time)
+  )
+
+cat("Columns now:", ncol(reviews_clean), "\n")
+```
+
+```{r}
+product_raw <- fread(file.path(DATA_DIR, "product_info.csv"), encoding = "UTF-8")
+
+parse_ingredients <- function(ing_str) {
+  if (is.na(ing_str) || ing_str == "") return(NA_character_)
+  cleaned <- str_remove_all(ing_str, "^\\['|'\\]$")
+  parts   <- str_split(cleaned, "', '")[[1]]
+  parts   <- parts[!str_detect(parts, ":$")]
+  paste(parts, collapse = ", ")
+}
+
+product_clean <- product_raw %>%
+  mutate(
+    ingredients_clean = map_chr(ingredients, parse_ingredients),
+    highlights_clean  = str_remove_all(highlights, "\\[|\\]|'"),
+    is_multi_product  = str_detect(ingredients, "Eau de Parfum:|Serum:|Moisturizer:")
+  ) %>%
+  select(product_id, product_name, brand_name,
+         primary_category, secondary_category, tertiary_category,
+         rating, reviews, price_usd, loves_count,
+         ingredients, ingredients_clean, is_multi_product)
+
+cat("Clean products:", nrow(product_clean), "\n")
+```
+
+
+```{r}
+cat("Total rows:", nrow(reviews_clean), "\n")
+cat("Total columns:", ncol(reviews_clean), "\n")
+
+cat("\nMissing values per column:\n")
+missing_summary <- data.frame(
+  column      = names(reviews_clean),
+  n_missing   = colSums(is.na(reviews_clean)),
+  pct_missing = round(colSums(is.na(reviews_clean)) / nrow(reviews_clean) * 100, 2)
+)
+print(missing_summary)
+
+cat("\nRemaining duplicates:", sum(duplicated(reviews_clean)), "\n")
+
+cat("\nReview text quality:\n")
+cat("  Empty (0 char)  :", sum(nchar(reviews_clean$review_text) == 0), "\n")
+cat("  Too short (<10) :", sum(nchar(reviews_clean$review_text) < 10), "\n")
+cat("  Min length      :", min(nchar(reviews_clean$review_text)), "\n")
+cat("  Max length      :", max(nchar(reviews_clean$review_text)), "\n")
+cat("  Median length   :", median(nchar(reviews_clean$review_text)), "\n")
+
+cat("\nRating distribution:\n")
+print(table(reviews_clean$rating, useNA = "always"))
+
+cat("\nSkin type values:\n")
+print(table(reviews_clean$skin_type_clean, useNA = "always"))
+
+cat("\nIs recommended values:\n")
+print(table(reviews_clean$is_recommended, useNA = "always"))
+
+cat("\nReview date range:\n")
+cat("  Earliest:", format(min(reviews_clean$submission_time, na.rm = TRUE)), "\n")
+cat("  Latest  :", format(max(reviews_clean$submission_time, na.rm = TRUE)), "\n")
+cat("  NA      :", sum(is.na(reviews_clean$submission_time)), "\n")
+
+cat("\nCoverage:\n")
+cat("  Unique products :", n_distinct(reviews_clean$product_id), "\n")
+cat("  Unique authors  :", n_distinct(reviews_clean$author_id), "\n")
+cat("  NA product_id   :", sum(is.na(reviews_clean$product_id)), "\n")
+cat("  NA author_id    :", sum(is.na(reviews_clean$author_id)), "\n")
+
+cat("\nProduct clean summary:\n")
+cat("  Total products        :", nrow(product_clean), "\n")
+cat("  NA ingredients_clean  :", sum(is.na(product_clean$ingredients_clean)), "\n")
+cat("  Empty ingredients     :", sum(product_clean$ingredients_clean == "", na.rm = TRUE), "\n")
+cat("  Multi-product items   :", sum(product_clean$is_multi_product, na.rm = TRUE), "\n")
+
+cat("\nJoin coverage check:\n")
+matched   <- sum(reviews_clean$product_id %in% product_clean$product_id)
+unmatched <- sum(!reviews_clean$product_id %in% product_clean$product_id)
+cat("  Matched   :", matched, "\n")
+cat("  Unmatched :", unmatched, "\n")
+cat("  Match rate:", round(matched / nrow(reviews_clean) * 100, 2), "%\n")
+```
+
+
+```{r}
+# смотрим проблемные примеры ingredients_clean
+product_clean %>%
+  filter(!is.na(ingredients_clean)) %>%
+  mutate(
+    # признак: очень короткий фрагмент (< 5 символов)
+    has_short_fragment = str_detect(ingredients_clean, "(^|, )[^,]{1,4}(,|$)"),
+    # признак: одиночное число
+    has_lone_number    = str_detect(ingredients_clean, "(^|, )\\d{1,3}(,|$)"),
+    # признак: начинается со строчной буквы (вероятно, обрывок)
+    starts_lowercase   = str_detect(ingredients_clean, "^[a-z]")
+  ) %>%
+  filter(has_short_fragment | has_lone_number | starts_lowercase) %>%
+  select(product_id, product_name, ingredients_clean) %>%
+  head(20) %>%
+  print()
+```
+```{r}
+# считаем, сколько проблемных строк
+product_clean %>%
+  filter(!is.na(ingredients_clean)) %>%
+  summarise(
+    has_lone_number   = sum(str_detect(ingredients_clean, "(^|, )\\d{1,3}(,|$)")),
+    starts_lowercase  = sum(str_detect(ingredients_clean, "^[a-z]")),
+    has_short_fragment = sum(str_detect(ingredients_clean, "(^|, )[^,]{1,4}(,|$)"))
+  ) %>%
+  print()
+```
+
+```{r}
+parse_ingredients_v2 <- function(ing_str) {
+  if (is.na(ing_str) || ing_str == "") return(NA_character_)
+  
+  # убираем внешние скобки [ и ]
+  cleaned <- str_remove_all(ing_str, "^\\[|\\]$")
+  
+  # убираем кавычки вокруг элементов: ' ... '
+  cleaned <- str_remove_all(cleaned, "^'|'$")
+  
+  # делим по ', ' перед ЗАГЛАВНОЙ буквой
+  # (названия ингредиентов начинаются с заглавной)
+  # так не режутся названия IUPAC с запятыми внутри
+  parts <- str_split(cleaned, "',\\s*'(?=[A-Z(\\[\\d])")[[1]]
+  
+  # убираем подзаголовки наборов (оканчиваются на ':')
+  parts <- parts[!str_detect(parts, ":\\s*$")]
+  
+  # убираем фрагменты, которые точно не ингредиенты:
+  # - только число
+  # - короче 3 символов
+  # - начинаются со строчной и очень короткие
+  parts <- parts[!str_detect(parts, "^\\d+$")]
+  parts <- parts[nchar(str_trim(parts)) >= 3]
+  
+  # обрезаем пробелы
+  parts <- str_trim(parts)
+  
+  paste(parts, collapse = " | ")
+}
+```
+
+
+```{r}
+# применяем новую функцию к product_raw
+product_clean <- product_raw %>%
+  mutate(
+    ingredients_clean = map_chr(ingredients, parse_ingredients_v2),
+    highlights_clean  = str_remove_all(highlights, "\\[|\\]|'"),
+    is_multi_product  = str_detect(ingredients, "Eau de Parfum:|Serum:|Moisturizer:")
+  ) %>%
+  select(product_id, product_name, brand_name,
+         primary_category, secondary_category, tertiary_category,
+         rating, reviews, price_usd, loves_count,
+         ingredients, ingredients_clean, is_multi_product)
+
+cat("Clean products:", nrow(product_clean), "\n")
+
+# проверяем те же проблемы ещё раз
+product_clean %>%
+  filter(!is.na(ingredients_clean)) %>%
+  summarise(
+    has_lone_number    = sum(str_detect(ingredients_clean, "(^|\\|) ?\\d{1,3}( ?\\||$)")),
+    starts_lowercase   = sum(str_detect(ingredients_clean, "^[a-z]")),
+    has_short_fragment = sum(str_detect(ingredients_clean, "(^|\\|) ?[^|]{1,4}( ?\\||$)"))
+  ) %>%
+  print()
+```
+
+
+```{r}
+product_clean %>%
+  filter(!is.na(ingredients_clean)) %>%
+  filter(
+    str_detect(ingredients_clean, "^[a-z]") |
+    str_detect(ingredients_clean, "(^|\\|) ?[^|]{1,4}( ?\\||$)")
+  ) %>%
+  select(product_id, product_name, ingredients_clean) %>%
+  print()
+```
+
+```{r}
+product_raw %>%
+  filter(product_id %in% c("P43818047", "P500403", "P501181", "P397836")) %>%
+  select(product_id, product_name, ingredients) %>%
+  mutate(ingredients = str_sub(ingredients, 1, 300)) %>%  # первые 300 символов
+  print()
+```
+
+```{r}
+# Set ingredients_clean to NA for 4 problematic products
+product_clean <- product_clean %>%
+  mutate(ingredients_clean = if_else(
+    product_id %in% c("P43818047", "P500403", "P501181", "P397836"),
+    NA_character_,
+    ingredients_clean
+  ))
+
+# Verify
+cat("NA ingredients_clean after fix:", sum(is.na(product_clean$ingredients_clean)), "\n")
+
+# Final check - should return 0 rows
+product_clean %>%
+  filter(!is.na(ingredients_clean)) %>%
+  filter(
+    str_detect(ingredients_clean, "^[a-z]") |
+    str_detect(ingredients_clean, "(^|\\|) ?[^|]{1,4}( ?\\||$)")
+  ) %>%
+  select(product_id, product_name) %>%
+  print()
+```
+
+```{r}
+cat("======================================\n")
+cat("        FINAL DATA AUDIT REPORT       \n")
+cat("======================================\n")
+
+# ── REVIEWS_CLEAN ────────────────────────────────────────────
+cat("\n--- reviews_clean ---\n")
+cat("Rows                :", nrow(reviews_clean), "\n")
+cat("Columns             :", ncol(reviews_clean), "\n")
+cat("Duplicates          :", sum(duplicated(reviews_clean)), "\n")
+cat("NA in review_text   :", sum(is.na(reviews_clean$review_text)), "\n")
+cat("NA in product_id    :", sum(is.na(reviews_clean$product_id)), "\n")
+cat("NA in author_id     :", sum(is.na(reviews_clean$author_id)), "\n")
+cat("NA in rating        :", sum(is.na(reviews_clean$rating)), "\n")
+cat("NA in skin_type_clean:", sum(is.na(reviews_clean$skin_type_clean)), "\n")
+cat("NA in is_recommended:", sum(is.na(reviews_clean$is_recommended)), "\n")
+cat("Review length min   :", min(nchar(reviews_clean$review_text)), "\n")
+cat("Review length max   :", max(nchar(reviews_clean$review_text)), "\n")
+cat("Review length median:", median(nchar(reviews_clean$review_text)), "\n")
+cat("Date range          :", 
+    format(min(reviews_clean$submission_time, na.rm = TRUE)), "to",
+    format(max(reviews_clean$submission_time, na.rm = TRUE)), "\n")
+cat("Unique products     :", n_distinct(reviews_clean$product_id), "\n")
+cat("Unique authors      :", n_distinct(reviews_clean$author_id), "\n")
+
+cat("\nRating distribution:\n")
+print(table(reviews_clean$rating))
+
+cat("\nSkin type distribution:\n")
+print(table(reviews_clean$skin_type_clean, useNA = "always"))
+
+# ── PRODUCT_CLEAN ────────────────────────────────────────────
+cat("\n--- product_clean ---\n")
+cat("Rows                       :", nrow(product_clean), "\n")
+cat("NA in ingredients_clean    :", sum(is.na(product_clean$ingredients_clean)), "\n")
+cat("Available ingredients_clean:", sum(!is.na(product_clean$ingredients_clean)), "\n")
+cat("Multi-product items        :", sum(product_clean$is_multi_product, na.rm = TRUE), "\n")
+cat("Problematic fragments      : 0 (fixed)\n")
+
+cat("\nTop 5 primary categories:\n")
+print(head(sort(table(product_clean$primary_category), decreasing = TRUE), 5))
+
+# ── JOIN READINESS ───────────────────────────────────────────
+cat("\n--- Join Readiness ---\n")
+matched   <- sum(reviews_clean$product_id %in% product_clean$product_id)
+unmatched <- sum(!reviews_clean$product_id %in% product_clean$product_id)
+cat("Reviews matched to product  :", matched, "\n")
+cat("Reviews unmatched           :", unmatched, "\n")
+cat("Match rate                  :", round(matched / nrow(reviews_clean) * 100, 2), "%\n")
+
+cat("\n======================================\n")
+cat("     DATA IS READY FOR JOINING        \n")
+cat("======================================\n")
+```
+
+```{r}
+cat("======================================\n")
+cat("     DEEP AUDIT - reviews_clean       \n")
+cat("======================================\n")
+
+# ── ENCODING & SPECIAL CHARACTERS ───────────────────────────
+cat("\n--- Encoding & Special Characters ---\n")
+cat("Reviews with HTML entities (e.g. &amp;)  :", 
+    sum(str_detect(reviews_clean$review_text, "&amp;|&lt;|&gt;|&nbsp;"), na.rm = TRUE), "\n")
+cat("Reviews with HTML tags (e.g. <br>)       :", 
+    sum(str_detect(reviews_clean$review_text, "<[a-zA-Z]+>"), na.rm = TRUE), "\n")
+cat("Reviews with URLs                         :", 
+    sum(str_detect(reviews_clean$review_text, "http[s]?://|www\\."), na.rm = TRUE), "\n")
+cat("Reviews with excessive punctuation (!!!!+):", 
+    sum(str_detect(reviews_clean$review_text, "[!?]{4,}"), na.rm = TRUE), "\n")
+cat("Reviews with ALL CAPS words               :", 
+    sum(str_detect(reviews_clean$review_text, "\\b[A-Z]{5,}\\b"), na.rm = TRUE), "\n")
+
+# ── SUSPICIOUS CONTENT ───────────────────────────────────────
+cat("\n--- Suspicious Content ---\n")
+cat("Possibly non-English reviews              :", 
+    sum(str_detect(reviews_clean$review_text, 
+        "[^\x01-\x7E]"), na.rm = TRUE), "\n")
+cat("Reviews with only whitespace/punctuation  :", 
+    sum(str_trim(reviews_clean$review_text) == "" | 
+        str_detect(reviews_clean$review_text, "^[[:punct:][:space:]]+$"), 
+        na.rm = TRUE), "\n")
+cat("Repeated reviews (same text, diff author) :", 
+    sum(duplicated(reviews_clean$review_text)), "\n")
+
+# ── REVIEW LENGTH DISTRIBUTION ───────────────────────────────
+cat("\n--- Review Length Buckets ---\n")
+reviews_clean %>%
+  mutate(length_bucket = case_when(
+    review_length < 50   ~ "very short (<50)",
+    review_length < 100  ~ "short (50-99)",
+    review_length < 300  ~ "medium (100-299)",
+    review_length < 600  ~ "long (300-599)",
+    TRUE                 ~ "very long (600+)"
+  )) %>%
+  count(length_bucket) %>%
+  mutate(pct = round(n / sum(n) * 100, 1)) %>%
+  arrange(n) %>%
+  print()
+
+# ── SAMPLE SUSPICIOUS REVIEWS ────────────────────────────────
+cat("\n--- Sample Very Short Reviews (< 50 chars) ---\n")
+reviews_clean %>%
+  filter(review_length < 50) %>%
+  select(review_text, rating, skin_type_clean) %>%
+  slice_head(n = 10) %>%
+  print()
+
+cat("\n--- Sample Very Long Reviews (> 2000 chars) ---\n")
+reviews_clean %>%
+  filter(review_length > 2000) %>%
+  select(review_text, rating, skin_type_clean) %>%
+  slice_head(n = 3) %>%
+  print()
+```
+
+```{r}
+# ── «не английские» отзывы: что на самом деле находится ────────
+cat("--- Sample 'non-English' reviews ---\n")
+reviews_clean %>%
+  filter(str_detect(review_text, "[^\x01-\x7E]")) %>%
+  select(review_text) %>%
+  slice_head(n = 10) %>%
+  print()
+
+# ── повторяющиеся отзывы: насколько их много ───────────────────
+cat("\n--- Repeated review text (top 10 most duplicated) ---\n")
+reviews_clean %>%
+  count(review_text, sort = TRUE) %>%
+  filter(n > 1) %>%
+  slice_head(n = 10) %>%
+  print()
+```
+
+
+```{r}
+# удаляем тексты, которые встречаются больше одного раза
+reviews_clean <- reviews_clean %>%
+  group_by(review_text) %>%
+  filter(n() == 1) %>%
+  ungroup()
+
+cat("Rows after removing repeated reviews:", nrow(reviews_clean), "\n")
+cat("Rows removed:", 1092410 - nrow(reviews_clean), "\n")
+
+# проверяем, что повторов не осталось
+cat("Repeated reviews remaining:", 
+    sum(duplicated(reviews_clean$review_text)), "\n")
+```
+
+
+```{r}
+# проверяем, что распределения не сильно сдвинулись после удаления
+cat("=== POST-CLEANING VERIFICATION ===\n")
+
+cat("\nFinal row count:", nrow(reviews_clean), "\n")
+cat("Rows removed:", 1092410 - nrow(reviews_clean), 
+    paste0("(", round((1092410 - nrow(reviews_clean)) / 1092410 * 100, 1), "%)"), "\n")
+
+cat("\nRating distribution (after):\n")
+print(table(reviews_clean$rating))
+
+cat("\nSkin type distribution (after):\n")
+print(table(reviews_clean$skin_type_clean, useNA = "always"))
+
+cat("\nUnique products remaining:", n_distinct(reviews_clean$product_id), "\n")
+cat("Unique authors remaining :", n_distinct(reviews_clean$author_id), "\n")
+
+cat("\nReview length stats:\n")
+cat("  Min   :", min(nchar(reviews_clean$review_text)), "\n")
+cat("  Max   :", max(nchar(reviews_clean$review_text)), "\n")
+cat("  Median:", median(nchar(reviews_clean$review_text)), "\n")
+```
+
+```{r}
+cat("======================================\n")
+cat("    FINAL AUDIT REPORT - reviews_clean\n")
+cat("======================================\n")
+
+cat("\n--- Dimensions ---\n")
+cat("Rows    :", nrow(reviews_clean), "\n")
+cat("Columns :", ncol(reviews_clean), "\n")
+
+cat("\n--- Missing Values ---\n")
+data.frame(
+  column      = names(reviews_clean),
+  n_missing   = colSums(is.na(reviews_clean)),
+  pct_missing = round(colSums(is.na(reviews_clean)) / nrow(reviews_clean) * 100, 2)
+) %>% print()
+
+cat("\n--- Duplicates ---\n")
+cat("Duplicate rows        :", sum(duplicated(reviews_clean)), "\n")
+cat("Duplicate review_text :", sum(duplicated(reviews_clean$review_text)), "\n")
+
+cat("\n--- Review Text Quality ---\n")
+cat("Empty (0 char)   :", sum(nchar(reviews_clean$review_text) == 0), "\n")
+cat("Too short (<10)  :", sum(nchar(reviews_clean$review_text) < 10), "\n")
+cat("HTML tags        :", sum(str_detect(reviews_clean$review_text, "<[a-zA-Z]+>"), na.rm = TRUE), "\n")
+cat("HTML entities    :", sum(str_detect(reviews_clean$review_text, "&amp;|&lt;|&gt;"), na.rm = TRUE), "\n")
+cat("Contains URLs    :", sum(str_detect(reviews_clean$review_text, "http[s]?://|www\\."), na.rm = TRUE), "\n")
+cat("Min length       :", min(nchar(reviews_clean$review_text)), "\n")
+cat("Max length       :", max(nchar(reviews_clean$review_text)), "\n")
+cat("Median length    :", median(nchar(reviews_clean$review_text)), "\n")
+
+cat("\n--- Rating Distribution ---\n")
+rating_tbl <- table(reviews_clean$rating)
+rating_pct <- round(prop.table(rating_tbl) * 100, 1)
+print(rbind(count = rating_tbl, pct = rating_pct))
+
+cat("\n--- Skin Type Distribution ---\n")
+skin_tbl <- table(reviews_clean$skin_type_clean, useNA = "always")
+skin_pct <- round(prop.table(skin_tbl) * 100, 1)
+print(rbind(count = skin_tbl, pct = skin_pct))
+
+cat("\n--- is_recommended Distribution ---\n")
+rec_tbl <- table(reviews_clean$is_recommended, useNA = "always")
+rec_pct <- round(prop.table(rec_tbl) * 100, 1)
+print(rbind(count = rec_tbl, pct = rec_pct))
+
+cat("\n--- Date Range ---\n")
+cat("Earliest :", format(min(reviews_clean$submission_time, na.rm = TRUE)), "\n")
+cat("Latest   :", format(max(reviews_clean$submission_time, na.rm = TRUE)), "\n")
+
+cat("\n--- Coverage ---\n")
+cat("Unique products :", n_distinct(reviews_clean$product_id), "\n")
+cat("Unique authors  :", n_distinct(reviews_clean$author_id), "\n")
+
+cat("\n--- Sample Reviews (10 random) ---\n")
+sample_reviews <- reviews_clean %>%
+  slice_sample(n = 10) %>%
+  pull(review_text)
+writeLines(paste0(seq_along(sample_reviews), ": ", sample_reviews))
+
+cat("\n--- Join Readiness ---\n")
+matched   <- sum(reviews_clean$product_id %in% product_clean$product_id)
+unmatched <- sum(!reviews_clean$product_id %in% product_clean$product_id)
+cat("Matched to product_clean :", matched, "\n")
+cat("Unmatched                :", unmatched, "\n")
+cat("Match rate               :", round(matched / nrow(reviews_clean) * 100, 2), "%\n")
+
+cat("\n======================================\n")
+cat("      reviews_clean IS READY          \n")
+cat("======================================\n")
+```
+
+# Join Reviews with Product Info
+```{r}
+data_full <- reviews_clean %>%
+  left_join(
+    product_clean %>% select(product_id, ingredients_clean,
+                              primary_category, secondary_category),
+    by = "product_id"
+  )
+
+cat("Merged dataset        :", nrow(data_full), "rows\n")
+cat("Columns               :", ncol(data_full), "columns\n")
+cat("Reviews with ingredients:", sum(!is.na(data_full$ingredients_clean)), "\n")
+cat("Reviews without ingredients:", sum(is.na(data_full$ingredients_clean)), "\n")
+cat("NA in primary_category:", sum(is.na(data_full$primary_category)), "\n")
+```
+
+```{r}
+fwrite(reviews_clean, file.path(DATA_DIR, "reviews_clean_v3.csv"))
+fwrite(product_clean, file.path(DATA_DIR, "product_clean_v3.csv"))
+fwrite(data_full,     file.path(DATA_DIR, "data_full_v3.csv"))
+
+cat("Files saved:\n")
+cat(" -", file.path(DATA_DIR, "reviews_clean_v3.csv"), "\n")
+cat(" -", file.path(DATA_DIR, "product_clean_v3.csv"), "\n")
+cat(" -", file.path(DATA_DIR, "data_full_v3.csv"), "\n")
+cat("Done!\n")
+```
+
+# EDA
+## Rating Distribution
+```{r}
+# Rating Distribution
+reviews_clean %>%
+  count(rating) %>%
+  mutate(pct = round(n / sum(n) * 100, 1)) %>%
+  print()
+
+ggplot(reviews_clean, aes(x = factor(rating))) +
+  geom_bar(fill = "#4575b4") +
+  geom_text(stat = "count", aes(label = ..count..), vjust = -0.5, size = 3.5) +
+  labs(title = "Rating Distribution", x = "Rating", y = "Number of Reviews") +
+  theme_minimal()
+```
+## Skin Type Distribution
+```{r}
+reviews_clean %>%
+  filter(!is.na(skin_type_clean)) %>%
+  count(skin_type_clean, sort = TRUE) %>%
+  mutate(pct = round(n / sum(n) * 100, 1)) %>%
+  print()
+
+reviews_clean %>%
+  filter(!is.na(skin_type_clean)) %>%
+  count(skin_type_clean) %>%
+  ggplot(aes(x = reorder(skin_type_clean, n), y = n)) +
+  geom_col(fill = "#74add1") +
+  geom_text(aes(label = paste0(n, " (", round(n/sum(n)*100, 1), "%)")), 
+            hjust = -0.1, size = 3.5) +
+  coord_flip() +
+  labs(title = "Skin Type Distribution", x = NULL, y = "Number of Reviews") +
+  expand_limits(y = 500000) +
+  theme_minimal()
+```
+## EDA: Detect Side Effect Keywords
+```{r}
+side_effect_keywords <- c(
+  "irritat", "rash", "breakout", "acne", "pimple",
+  "redness", "sting", "burn", "itch", "allergic",
+  "reaction", "inflamm", "clog", "purging",
+  "dryness", "tingle", "hive", "swell", "blister"
+)
+
+pattern_se <- paste(side_effect_keywords, collapse = "|")
+
+# только флаг has_side_effect (без тяжёлого extract_all)
+reviews_se <- reviews_clean %>%
+  mutate(
+    has_side_effect = str_detect(str_to_lower(review_text), pattern_se)
+  )
+
+cat("Total reviews             :", nrow(reviews_se), "\n")
+cat("Reviews with side effects :", sum(reviews_se$has_side_effect), "\n")
+cat("Percentage                :", round(mean(reviews_se$has_side_effect) * 100, 1), "%\n")
+
+cat("\nSide effects by rating:\n")
+reviews_se %>%
+  group_by(rating) %>%
+  summarise(
+    n_reviews = n(),
+    n_se      = sum(has_side_effect),
+    pct_se    = round(mean(has_side_effect) * 100, 1)
+  ) %>%
+  print()
+```
+
+
+```{r}
+keyword_counts <- tibble(
+  keyword = side_effect_keywords,
+  count   = sapply(side_effect_keywords, function(kw) {
+    sum(str_detect(str_to_lower(reviews_se$review_text), kw))
+  })
+) %>%
+  arrange(desc(count)) %>%
+  mutate(pct = round(count / nrow(reviews_se) * 100, 1))
+
+print(keyword_counts)
+
+ggplot(keyword_counts, aes(x = reorder(keyword, count), y = count)) +
+  geom_col(fill = "#d73027") +
+  geom_text(aes(label = paste0(count, " (", pct, "%)")),
+            hjust = -0.1, size = 3) +
+  coord_flip() +
+  expand_limits(y = max(keyword_counts$count) * 1.25) +
+  labs(title = "Side Effect Keywords Frequency",
+       x = NULL, y = "Number of Reviews") +
+  theme_minimal()
+```
+# EDA: Side Effects by Skin Type
+```{r}
+se_by_skin <- reviews_se %>%
+  filter(!is.na(skin_type_clean)) %>%
+  group_by(skin_type_clean) %>%
+  summarise(
+    n_reviews = n(),
+    n_se      = sum(has_side_effect),
+    pct_se    = round(mean(has_side_effect) * 100, 1)
+  ) %>%
+  arrange(desc(pct_se))
+
+print(se_by_skin)
+
+ggplot(se_by_skin, aes(x = reorder(skin_type_clean, pct_se), y = pct_se, fill = pct_se)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = paste0(pct_se, "% (n=", n_se, ")")),
+            hjust = -0.1, size = 3.5) +
+  coord_flip() +
+  scale_fill_gradient(low = "#fee090", high = "#d73027") +
+  expand_limits(y = max(se_by_skin$pct_se) * 1.25) +
+  labs(title = "Side Effect Mentions by Skin Type",
+       subtitle = "% of reviews containing side effect keywords",
+       x = NULL, y = "% Reviews with Side Effect Keywords") +
+  theme_minimal()
+```
+
+
+# Create Two Corpora (Complaint vs Non-Complaint)
+```{r}
+library(dplyr)
+library(tidytext)
+library(stopwords)
+library(stringr)
+library(SnowballC)
+library(tidyr)
+library(data.table)
+data_full <- data_full %>%
+  mutate(group = case_when(
+    rating <= 2 ~ "complaint",
+    rating >= 4 ~ "non_complaint",
+    TRUE ~ NA_character_
+  )) %>%
+  filter(!is.na(group))
+```
+# Tokenization + Stemming + Stopwords Removal
+```{r}
+reviews.long <- data_full %>%  # в исходнике было data_full_v4, такого объекта нет
+  unnest_tokens(word, review_text) %>%
+  filter(!word %in% stopwords("en")) %>%
+  filter(!str_detect(word, "[0-9]+")) %>%
+  mutate(stem = wordStem(word))
+```
+# Word Frequencies
+Создаём таблицу частот слов и фильтруем редкие слова
+```{r}
+word.freq <- reviews.long %>%
+  count(stem, group)
+
+word.freq.wide <- word.freq %>%
+  spread(group, n, fill = 0)
+
+word.freq.wide <- word.freq.wide %>%
+  filter(complaint + non_complaint > 20)
+```
+# Log Odds
+```{r}
+logratio <- function(a, b) {
+  return(log2((a/sum(a+1e-12)/(b/sum(b+1e-12))+1e-12)))
+}
+```
+
+```{r}
+word.logratio <- word.freq.wide %>%
+  mutate(logratio = logratio(complaint, non_complaint))
+```
+
+# Top Complaint Words
+```{r}
+candidate_words <- word.logratio %>%
+  filter(complaint > 0 & non_complaint > 0) %>%
+  arrange(desc(logratio)) %>%
+  slice_head(n = 100)
+
+head(candidate_words, 100)
+
+fwrite(candidate_words,
+       file.path(DATA_DIR, "candidate_words.csv"))
+
+cat("candidate_words.csv saved\n")
+```
+```{r}
+# Visualization: Top Complaint Words
+
+library(ggplot2)
+
+top_complaint_words <- candidate_words %>%
+  slice_head(n = 20)
+
+ggplot(top_complaint_words,
+       aes(x = reorder(stem, logratio), y = logratio, fill = logratio)) +
+  geom_col(width = 0.7) +
+  coord_flip() +
+  scale_fill_gradient(low = "peachpuff2", high = "darkslateblue") +
+  labs(
+    title = "Top Words Associated with Complaint Reviews",
+    x = "Word Stem",
+    y = "Log-Ratio"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+```
+
+

@@ -1,0 +1,639 @@
+---
+title: "Частотный и rule-based анализ жалоб"
+output: html_document
+---
+
+```{r}
+packages <- c("data.table", "dplyr", "tidyr", "stringr", "ggplot2", 
+              "pheatmap", "gridExtra", "knitr", "tidytext", "text2vec")
+```
+
+```{r}
+# 1. УСТАНОВКА И ЗАГРУЗКА ПАКЕТОВ
+for (pkg in packages) {
+  if (!require(pkg, character.only = TRUE)) {
+    install.packages(pkg)
+    library(pkg, character.only = TRUE)
+  }
+}
+
+if (!dir.exists("results")) dir.create("results")
+```
+
+```{r}
+# 2. ЗАГРУЗКА ДАННЫХ
+candidate_words <- fread("candidate_words.csv", data.table = FALSE)
+reviews <- fread("data_full_v3.csv", data.table = FALSE)
+```
+
+```{r}
+# 3. СОЗДАНИЕ ЛЕКСИКОНА ЖАЛОБ
+cat("\nТоп-30 слов с наибольшей связью с жалобами:\n")
+top_candidates <- candidate_words %>% 
+  arrange(desc(logratio)) %>% 
+  head(30)
+print(top_candidates[, c("stem", "logratio")])
+
+selected_stems <- c(
+  "dry", "dried", "drying", "dryness", "flakier", "greasiest", "oily",
+  "peeling", "cracked", "chapped", "irritation", "redness", "burning",
+  "itching", "breakout", "acne", "pimple", "blackhead", "clogged",
+  "allergic", "sensitive", "rash", "bumps", "texture", "rough",
+  "dry cracked lips", "peeling", "irritation", "allergic reaction",
+  "clogged pores", "blackheads", "breakouts", "acne scars"
+)
+
+specialized_terms <- c(
+  "dryness", "flaking", "redness", "itching", "burning",
+  "acne", "pimples", "blackheads", "clogged pores", "comedones",
+  "dermatitis", "eczema", "allergy", "irritation",
+  "sensitivity", "inflammation", "breakouts"
+)
+
+final_lexicon <- unique(c(selected_stems, specialized_terms))
+
+saveRDS(final_lexicon, "results/lexicon.RDS")
+write.csv(data.frame(term = final_lexicon), "results/lexicon.csv", row.names = FALSE)
+
+cat("\nФинальный лексикон содержит", length(final_lexicon), "терминов\n")
+cat("Сохранено в results/lexicon.RDS и results/lexicon.csv\n")
+```
+
+```{r}
+# 3. АВТОМАТИЧЕСКОЕ СОЗДАНИЕ ЛЕКСИКОНА
+
+
+auto_select_complaint_words <- function(candidates, min_logratio = 3.5, min_complaint_freq = 10) {
+  
+  noise_words <- c("elmer", "crisco", "refund", "return", "receipt", "publish", 
+                   "tanologist", "fryer", "downgrad", "batch", "alkan", "denat")
+  
+  skin_related_patterns <- c("dry", "oil", "greas", "flak", "peel", "crack", "chapp",
+                              "acne", "pimpl", "blackhead", "clogg", "pore",
+                              "itch", "burn", "red", "irrit", "allerg",
+                              "rash", "bump", "textur", "rough", "smooth",
+                              "moist", "hydrat", "nourish", "sooth")
+  
+  selected <- candidates %>%
+    filter(
+      logratio >= min_logratio,
+      complaint >= min_complaint_freq,
+      !stem %in% noise_words
+    ) %>%
+    mutate(
+      is_skin_related = grepl(paste(skin_related_patterns, collapse = "|"), stem, ignore.case = TRUE)
+    ) %>%
+    arrange(desc(is_skin_related), desc(logratio))
+  
+  return(selected)
+}
+
+auto_selected <- auto_select_complaint_words(candidate_words)
+
+cat("\nАвтоматически отобрано", nrow(auto_selected), "слов-кандидатов\n")
+cat("Из них связаны с кожей:", sum(auto_selected$is_skin_related), "\n")
+
+cat("\nТоп-20 отобранных слов:\n")
+print(head(auto_selected[, c("stem", "complaint", "logratio", "is_skin_related")], 20))
+```
+
+```{r}
+# 4. ДОБАВЛЕНИЕ СПЕЦИАЛИЗИРОВАННЫХ ТЕРМИНОВ
+
+
+specialized_terms <- c(
+  "dry", "dri", "flak", "peel", "crack", "chapp",
+  "oil", "greas", "shine", "sebum",
+  "acne", "pimpl", "breakout", "blackhead", "clogg", "pore",
+  "comedon", "cyst", "papule", "pustule",
+  "itch", "burn", "sting", "red", "irrit", "allerg",
+  "rash", "hive", "bump", "textur", "rough",
+  "sensit", "inflam", "react",
+  "moistur", "hydrat", "nourish", "sooth",
+  "dry skin", "oily skin", "combination skin", "sensitive skin",
+  "skin reaction", "allergic reaction", "side effect",
+  "clogged pores", "enlarged pores", "visible pores",
+  "fine lines", "wrinkles", "aging"
+)
+
+final_lexicon <- unique(c(auto_selected$stem, specialized_terms))
+
+cat("Финальный лексикон содержит", length(final_lexicon), "терминов\n")
+
+saveRDS(final_lexicon, "results/lexicon.RDS")
+write.csv(data.frame(term = final_lexicon), "results/lexicon.csv", row.names = FALSE)
+
+write.csv(auto_selected, "results/auto_selected_words.csv", row.names = FALSE)
+```
+
+```{r}
+# 5. АВТОМАТИЧЕСКАЯ ВАЛИДАЦИЯ
+
+validate_lexicon_auto <- function(lexicon, reviews, sample_size = 1000) {
+  
+  set.seed(123)
+  validation_sample <- reviews[sample(nrow(reviews), min(sample_size, nrow(reviews))), ]
+  
+  check_complaint <- function(text, lexicon) {
+    if (is.na(text)) return(FALSE)
+    text_lower <- tolower(text)
+    any(sapply(lexicon, function(word) grepl(word, text_lower, fixed = TRUE)))
+  }
+    validation_sample$predicted <- sapply(validation_sample$review_text, 
+                                        check_complaint, lexicon = lexicon)
+  
+  validation_sample$gold_standard <- with(validation_sample, {
+    low_rating <- rating <= 2
+    has_complaint_title <- grepl("disappoint|waste|bad|awful|terrible|return", 
+                                  review_title, ignore.case = TRUE)
+    has_side_effect_keywords <- grepl("breakout|allergic|irritation|dry|peeling", 
+                                      review_text, ignore.case = TRUE)
+    
+    low_rating | has_complaint_title | has_side_effect_keywords
+  })
+  
+
+  tp <- sum(validation_sample$predicted & validation_sample$gold_standard)
+  fp <- sum(validation_sample$predicted & !validation_sample$gold_standard)
+  tn <- sum(!validation_sample$predicted & !validation_sample$gold_standard)
+  fn <- sum(!validation_sample$predicted & validation_sample$gold_standard)
+  
+  precision <- tp / (tp + fp)
+  recall <- tp / (tp + fn)
+  f1 <- 2 * (precision * recall) / (precision + recall)
+  accuracy <- (tp + tn) / nrow(validation_sample)
+  
+  false_positives <- validation_sample[validation_sample$predicted & !validation_sample$gold_standard, ]
+  false_negatives <- validation_sample[!validation_sample$predicted & validation_sample$gold_standard, ]
+  
+  cat("\nРезультаты автоматической валидации:\n")
+  cat("  Точность (Precision):", round(precision * 100, 2), "%\n")
+  cat("  Полнота (Recall):", round(recall * 100, 2), "%\n")
+  cat("  F1-мера:", round(f1 * 100, 2), "%\n")
+  cat("  Общая точность (Accuracy):", round(accuracy * 100, 2), "%\n")
+  
+  cat("\nПримеры ложноположительных срабатываний:\n")
+  if (nrow(false_positives) > 0) {
+    print(head(false_positives[, c("review_text", "review_title", "rating")], 3))
+  }
+  
+  cat("\nПримеры ложноотрицательных срабатываний:\n")
+  if (nrow(false_negatives) > 0) {
+    print(head(false_negatives[, c("review_text", "review_title", "rating")], 3))
+  }
+  
+  return(list(
+    metrics = c(precision = precision, recall = recall, f1 = f1, accuracy = accuracy),
+    validation_sample = validation_sample,
+    false_positives = false_positives,
+    false_negatives = false_negatives
+  ))
+}
+
+validation_results <- validate_lexicon_auto(final_lexicon, reviews)
+
+saveRDS(validation_results, "results/validation_results.RDS")
+```
+
+```{r}
+# 6. ОПТИМИЗАЦИЯ ЛЕКСИКОНА
+if (nrow(validation_results$false_positives) > 0) {
+  fp_words <- unlist(sapply(validation_results$false_positives$review_text, 
+                            function(x) {
+                              text_lower <- tolower(x)
+                              final_lexicon[sapply(final_lexicon, function(w) grepl(w, text_lower, fixed = TRUE))]
+                            }))
+  
+  if (length(fp_words) > 0) {
+    fp_word_freq <- as.data.frame(table(fp_words))
+    colnames(fp_word_freq) <- c("word", "false_positive_count")
+    fp_word_freq <- fp_word_freq[order(-fp_word_freq$false_positive_count), ]
+    
+    cat("\nСлова, часто дающие ложные срабатывания:\n")
+    print(head(fp_word_freq, 10))
+    
+    high_fp_words <- fp_word_freq$word[fp_word_freq$false_positive_count > 
+                                         quantile(fp_word_freq$false_positive_count, 0.9)]
+    
+    if (length(high_fp_words) > 0) {
+      cat("\nУдаляем проблемные слова:", paste(high_fp_words, collapse = ", "), "\n")
+      final_lexicon <- final_lexicon[!final_lexicon %in% high_fp_words]
+      
+      cat("\nПеревалидация с оптимизированным лексиконом...\n")
+      validation_results <- validate_lexicon_auto(final_lexicon, reviews)
+    }
+  }
+}
+```
+
+```{r}
+# 7. ПРИМЕНЕНИЕ ЛЕКСИКОНА КО ВСЕМ ДАННЫМ
+
+check_complaint_fast <- function(text, lexicon) {
+  if (is.na(text)) return(FALSE)
+  text_lower <- tolower(text)
+  pattern <- paste0("\\b(", paste(lexicon, collapse = "|"), ")\\b")
+  grepl(pattern, text_lower, perl = TRUE)
+}
+
+cat("Обработка отзывов...\n")
+reviews$is_complaint <- sapply(reviews$review_text, check_complaint_fast, lexicon = final_lexicon)
+
+complaint_count <- sum(reviews$is_complaint)
+cat("Найдено отзывов с жалобами:", complaint_count, 
+    "из", nrow(reviews), "(", round(complaint_count/nrow(reviews)*100, 2), "%)\n")
+```
+
+```{r}
+# 8. ПРИСВОЕНИЕ ТИПОВ ЖАЛОБ
+
+assign_complaint_type_fast <- function(text) {
+  if (is.na(text)) return(NA)
+  text_lower <- tolower(text)
+  
+  type_flags <- c(
+    "сухость/шелушение" = any(grepl("\\b(dry|dri|flak|peel|crack|chapp)\\b", text_lower, perl = TRUE)),
+    "жирность/блеск" = any(grepl("\\b(oil|greas|shine|sebum)\\b", text_lower, perl = TRUE)),
+    "акне/поры" = any(grepl("\\b(acne|pimpl|breakout|blackhead|clogg|pore)\\b", text_lower, perl = TRUE)),
+    "раздражение/аллергия" = any(grepl("\\b(itch|burn|sting|red|irrit|allerg|rash)\\b", text_lower, perl = TRUE))
+  )
+  
+  detected_types <- names(type_flags)[type_flags]
+  if (length(detected_types) == 0) return(NA)
+  return(paste(detected_types, collapse = "; "))
+}
+
+reviews$complaint_type <- NA
+complaint_idx <- which(reviews$is_complaint)
+reviews$complaint_type[complaint_idx] <- sapply(
+  reviews$review_text[complaint_idx], assign_complaint_type_fast
+)
+
+complaint_stats <- table(reviews$complaint_type, useNA = "ifany")
+cat("\nРаспределение типов жалоб:\n")
+print(complaint_stats)
+```
+
+```{r}
+# 9. АНАЛИЗ ИНГРЕДИЕНТОВ
+
+parse_ingredients_fast <- function(ingredients_text) {
+  if (is.na(ingredients_text) || ingredients_text == "") return(character(0))
+  ingredients <- strsplit(ingredients_text, ",\\s*")[[1]]
+  ingredients <- tolower(trimws(ingredients))
+  ingredients[nchar(ingredients) > 2]
+}
+
+cat("\nТоп-20 ингредиентов в отзывах с жалобами:\n")
+complaint_ings <- unlist(sapply(
+  reviews$ingredients_clean[reviews$is_complaint], 
+  parse_ingredients_fast
+))
+ing_counts <- sort(table(complaint_ings), decreasing = TRUE)
+print(head(ing_counts, 20))
+
+ing_df <- data.frame(
+  ingredient = names(head(ing_counts, 50)),
+  count = as.integer(head(ing_counts, 50))
+)
+write.csv(ing_df, "results/top_ingredients_complaints.csv", row.names = FALSE)
+```
+
+```{r}
+# 10. АНАЛИЗ ПО ТИПУ КОЖИ
+
+skin_types <- unique(na.omit(reviews$skin_type_clean))
+
+for (st in skin_types) {
+  if (st == "") next
+  
+  idx <- which(reviews$skin_type_clean == st & reviews$is_complaint)
+  
+  if (length(idx) > 0) {
+    ings <- unlist(sapply(reviews$ingredients_clean[idx], parse_ingredients_fast))
+    
+    if (length(ings) > 0) {
+      counts <- sort(table(ings), decreasing = TRUE)
+      df <- data.frame(
+        ingredient = names(head(counts, 20)),
+        count = as.integer(head(counts, 20))
+      )
+      
+      filename <- paste0("results/ingredients_", gsub(" ", "_", st), ".csv")
+      write.csv(df, filename, row.names = FALSE)
+      
+      cat("\n", st, ":", length(idx), "отзывов\n")
+      print(head(df, 10))
+    }
+  }
+}
+```
+
+```{r}
+# 11. ТЕПЛОВЫЕ КАРТЫ
+
+create_heatmap_matrix <- function(data, group_col, top_n = 15) {
+  all_ings <- unlist(sapply(data$ingredients_clean[data$is_complaint], parse_ingredients_fast))
+  top_ings <- names(sort(table(all_ings), decreasing = TRUE)[1:top_n])
+  
+  groups <- unique(na.omit(data[[group_col]]))
+  groups <- groups[groups != ""]
+  
+  mat <- matrix(0, nrow = length(groups), ncol = length(top_ings),
+                dimnames = list(group = groups, ingredient = top_ings))
+  
+  for (g in groups) {
+    idx <- which(data[[group_col]] == g & data$is_complaint)
+    if (length(idx) > 0) {
+      ings <- unlist(sapply(data$ingredients_clean[idx], parse_ingredients_fast))
+      for (i in seq_along(top_ings)) {
+        mat[g, i] <- sum(ings == top_ings[i])
+      }
+    }
+  }
+  
+  mat / rowSums(mat)
+}
+
+cat("  - Ингредиенты vs тип жалобы...\n")
+complaint_types <- unique(na.omit(reviews$complaint_type))
+if (length(complaint_types) > 1) {
+  mat_complaint <- create_heatmap_matrix(reviews, "complaint_type")
+  
+  png("results/heatmap_complaint_vs_ingredients.png", width = 1200, height = 800)
+  pheatmap(mat_complaint,
+           main = "Ингредиенты vs Типы жалоб",
+           fontsize = 10,
+           color = colorRampPalette(c("white", "yellow", "red"))(100),
+           display_numbers = TRUE,
+           number_format = "%.2f")
+  dev.off()
+}
+
+cat("  - Ингредиенты vs тип кожи...\n")
+if (length(skin_types) > 1) {
+  mat_skin <- create_heatmap_matrix(reviews, "skin_type_clean")
+  
+  png("results/heatmap_skin_vs_ingredients.png", width = 1200, height = 800)
+  pheatmap(mat_skin,
+           main = "Ингредиенты vs Типы кожи",
+           fontsize = 10,
+           color = colorRampPalette(c("white", "lightblue", "blue", "darkblue"))(100),
+           display_numbers = TRUE,
+           number_format = "%.2f")
+  dev.off()
+}
+```
+
+```{r}
+# 12. ИТОГОВЫЙ ОТЧЕТ
+
+sink("results/final_report.txt")
+
+cat("1. ОБЩАЯ СТАТИСТИКА\n")
+cat("-------------------\n")
+cat("   Всего отзывов в датасете:", nrow(reviews), "\n")
+cat("   Отзывов с жалобами:", complaint_count, 
+    sprintf("(%.2f%% от всех отзывов)", complaint_count/nrow(reviews)*100), "\n\n")
+
+cat("2. ЛЕКСИКОН ЖАЛОБ\n")
+cat("-----------------\n")
+cat("   Всего терминов в лексиконе:", length(final_lexicon), "\n")
+cat("   Из них автоматически отобрано:", nrow(auto_selected[auto_selected$is_skin_related,]), "\n")
+cat("   Добавлено специализированных терминов:", length(specialized_terms), "\n\n")
+
+cat("   Примеры терминов (первые 30):\n")
+lexicon_examples <- head(final_lexicon, 30)
+for (i in seq_along(lexicon_examples)) {
+  cat(sprintf("     %2d. %s\n", i, lexicon_examples[i]))
+}
+cat("\n")
+
+cat("3. МЕТРИКИ ВАЛИДАЦИИ\n")
+cat("--------------------\n")
+if (exists("validation_results") && !is.null(validation_results$metrics)) {
+  cat(sprintf("   Точность (Precision): %.2f%%\n", validation_results$metrics[1] * 100))
+  cat(sprintf("   Полнота (Recall):    %.2f%%\n", validation_results$metrics[2] * 100))
+  cat(sprintf("   F1-мера:             %.2f%%\n", validation_results$metrics[3] * 100))
+  cat(sprintf("   Общая точность:      %.2f%%\n", validation_results$metrics[4] * 100))
+} else {
+  cat("   Метрики валидации недоступны\n")
+}
+cat("\n")
+
+# 4. Типы жалоб
+cat("4. РАСПРЕДЕЛЕНИЕ ТИПОВ ЖАЛОБ\n")
+cat("----------------------------\n")
+if (exists("complaint_stats")) {
+  complaint_df <- as.data.frame(complaint_stats)
+  colnames(complaint_df) <- c("Тип_жалобы", "Количество")
+  complaint_df$Процент <- round(complaint_df$Количество / sum(complaint_df$Количество) * 100, 2)
+  print(complaint_df)
+} else {
+  cat("   Данные о типах жалоб недоступны\n")
+}
+cat("\n")
+
+cat("5. ТОП-20 ИНГРЕДИЕНТОВ В ОТЗЫВАХ С ЖАЛОБАМИ\n")
+cat("-------------------------------------------\n")
+if (exists("ing_df") && nrow(ing_df) > 0) {
+  top20 <- head(ing_df, 20)
+  for (i in 1:nrow(top20)) {
+    cat(sprintf("   %2d. %-30s %d\n", 
+                i, 
+                substr(top20$ingredient[i], 1, 30), 
+                top20$count[i]))
+  }
+} else {
+  cat("   Данные об ингредиентах недоступны\n")
+}
+cat("\n")
+
+cat("6. АНАЛИЗ ПО ТИПУ КОЖИ\n")
+cat("----------------------\n")
+if (exists("skin_types") && length(skin_types) > 0) {
+  for (st in skin_types) {
+    if (st != "") {
+      cat(sprintf("\n   %s:\n", st))
+      idx <- which(reviews$skin_type_clean == st & reviews$is_complaint)
+      cat(sprintf("     Отзывов с жалобами: %d (%.1f%% от всех %s)\n", 
+                  length(idx),
+                  length(idx)/sum(reviews$skin_type_clean == st, na.rm = TRUE)*100,
+                  st))
+      
+      file_name <- paste0("results/ingredients_", gsub(" ", "_", st), ".csv")
+      if (file.exists(file_name)) {
+        ing_skin <- read.csv(file_name)
+        if (nrow(ing_skin) > 0) {
+          cat("     Топ-5 ингредиентов:\n")
+          for (j in 1:min(5, nrow(ing_skin))) {
+            cat(sprintf("       %d. %s (%d)\n", 
+                        j, 
+                        substr(ing_skin$ingredient[j], 1, 25), 
+                        ing_skin$count[j]))
+          }
+        }
+      }
+    }
+  }
+}
+cat("\n")
+
+cat("7. АНАЛИЗ ПО РЕЙТИНГУ\n")
+cat("---------------------\n")
+if (exists("rating_analysis")) {
+  print(rating_analysis)
+} else {
+  rating_stats <- reviews %>%
+    group_by(rating) %>%
+    summarise(
+      Всего = n(),
+      Жалоб = sum(is_complaint),
+      Процент_жалоб = round(mean(is_complaint) * 100, 2)
+    ) %>%
+    arrange(rating)
+  print(as.data.frame(rating_stats))
+}
+cat("\n")
+
+cat("8. ТОП-10 КАТЕГОРИЙ ПО ПРОЦЕНТУ ЖАЛОБ\n")
+cat("-------------------------------------\n")
+if (exists("category_analysis")) {
+  top_categories <- head(category_analysis, 10)
+  for (i in 1:nrow(top_categories)) {
+    cat(sprintf("   %2d. %-25s %5.1f%% (%d из %d)\n", 
+                i,
+                substr(top_categories$primary_category[i], 1, 25),
+                top_categories$complaint_percent[i],
+                top_categories$complaints[i],
+                top_categories$total[i]))
+  }
+}
+cat("\n")
+
+cat("9. ПРОИЗВОДИТЕЛЬНОСТЬ\n")
+cat("---------------------\n")
+if (file.exists("results/performance_test.csv")) {
+  perf <- read.csv("results/performance_test.csv")
+  cat("   Время построения тепловых карт:\n")
+  for (i in 1:nrow(perf)) {
+    cat(sprintf("     - Выборка %d отзывов: %.1f сек\n", 
+                perf$sample_size[i], 
+                perf$time_seconds[i]))
+  }
+}
+cat("\n")
+
+cat("10. СОЗДАННЫЕ ФАЙЛЫ\n")
+cat("-------------------\n")
+result_files <- list.files("results", pattern = "\\.(csv|RDS|png|txt)$")
+for (f in result_files) {
+  file_info <- file.info(paste0("results/", f))
+  file_size <- round(file_info$size / 1024, 1) # KB
+  cat(sprintf("   - %-35s %6.1f KB\n", f, file_size))
+}
+
+sink()
+
+cat(sprintf("Всего отзывов: %d\n", nrow(reviews)))
+cat(sprintf("Отзывов с жалобами: %d (%.2f%%)\n", 
+            complaint_count, complaint_count/nrow(reviews)*100))
+cat(sprintf("Размер лексикона: %d терминов\n", length(final_lexicon)))
+
+if (exists("validation_results") && !is.null(validation_results$metrics)) {
+  cat(sprintf("Точность валидации: %.1f%%\n", validation_results$metrics[1] * 100))
+}
+
+cat("\nТоп-5 ингредиентов:\n")
+if (exists("ing_df") && nrow(ing_df) > 0) {
+  for (i in 1:min(5, nrow(ing_df))) {
+    cat(sprintf("  %d. %s\n", i, ing_df$ingredient[i]))
+  }
+}
+
+
+summary_results <- data.frame(
+  Показатель = c(
+    "Всего отзывов",
+    "Отзывов с жалобами",
+    "Процент жалоб",
+    "Размер лексикона",
+    "Точность валидации",
+    "Полнота валидации"
+  ),
+  Значение = c(
+    nrow(reviews),
+    complaint_count,
+    round(complaint_count/nrow(reviews)*100, 2),
+    length(final_lexicon),
+    ifelse(exists("validation_results") && !is.null(validation_results$metrics), 
+           round(validation_results$metrics[1] * 100, 2), NA),
+    ifelse(exists("validation_results") && !is.null(validation_results$metrics), 
+           round(validation_results$metrics[2] * 100, 2), NA)
+  )
+)
+
+write.csv(summary_results, "results/summary_results.csv", row.names = FALSE)
+
+cat("\nКраткая сводка также сохранена в results/summary_results.csv\n")
+```
+
+```{r}
+cat("\n1. Обновляем lexicon с метаданными...\n")
+lexicon_metadata <- list(
+  lexicon = final_lexicon,
+  validation_date = date(),
+  validation_metrics = validation_results$metrics,
+  total_terms = length(final_lexicon),
+  auto_selected = sum(auto_selected$is_skin_related),
+  specialized_added = length(specialized_terms)
+)
+saveRDS(lexicon_metadata, "results/lexicon_with_metadata.RDS")
+
+cat("\n2. Создаем sentiment_scores...\n")
+sentiment_scores <- reviews %>%
+  mutate(
+    review_id = row_number(),
+    confidence = case_when(
+      is_complaint & !is.na(complaint_type) ~ validation_results$metrics[1],
+      is_complaint ~ validation_results$metrics[2],
+      TRUE ~ 1 - validation_results$metrics[1]
+    ),
+    severity = case_when(
+      !is_complaint ~ "none",
+      rating <= 2 ~ "high",
+      rating == 3 ~ "medium",
+      rating >= 4 ~ "low"
+    )
+  ) %>%
+  select(review_id, review_text, rating, is_complaint, complaint_type, 
+         confidence, severity, skin_type_clean, primary_category)
+
+saveRDS(sentiment_scores, "results/sentiment_scores.RDS")
+write.csv(sentiment_scores, "results/sentiment_scores.csv", row.names = FALSE)
+
+cat("\n3. Создаем frequency_analysis...\n")
+frequency_analysis <- list(
+  summary = list(
+    total_reviews = nrow(reviews),
+    total_complaints = sum(reviews$is_complaint),
+    complaint_percentage = round(sum(reviews$is_complaint)/nrow(reviews)*100, 2)
+  ),
+  by_complaint_type = as.data.frame(table(reviews$complaint_type)),
+  by_rating = reviews %>%
+    group_by(rating) %>%
+    summarise(total = n(), complaints = sum(is_complaint), .groups = "drop"),
+  by_skin_type = read.csv("results/ingredients_combination.csv")  # пример
+)
+saveRDS(frequency_analysis, "results/frequency_analysis.RDS")
+
+cat("\n4. Сохраняем heatmap_ingredient_complaint...\n")
+if (exists("mat_complaint")) {
+  saveRDS(mat_complaint, "results/heatmap_ingredient_complaint_data.RDS")
+}
+
+cat("\n5. Сохраняем heatmap_ingredient_skintype...\n")
+if (exists("mat_skin")) {
+  saveRDS(mat_skin, "results/heatmap_ingredient_skintype_data.RDS")
+}
+```

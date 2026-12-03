@@ -84,6 +84,27 @@
 <table>
   <tr>
     <td width="46%">
+      <a href="./data-analysis/sephora-reviews-text-mining">
+        <img src="data-analysis/sephora-reviews-text-mining/assets/banner.svg?v=1" alt="Ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
+      </a>
+    </td>
+    <td>
+      <h3><a href="./data-analysis/sephora-reviews-text-mining">Ингредиенты косметики и жалобы на кожу</a></h3>
+      <p>Текст-майнинг 850 тысяч отзывов Sephora на R: log-odds, словарь жалоб, тепловые карты, коллокации. Плюс перепроверка выводов на Python: сравнение на уровне продуктов, Манн-Уитни, поправка на множественные сравнения. Командный проект.</p>
+      <p>
+        <img src="https://img.shields.io/badge/R-276DC3?style=flat-square&logo=r&logoColor=white" alt="R">
+        <img src="https://img.shields.io/badge/tidytext-6E4FB3?style=flat-square" alt="tidytext">
+        <img src="https://img.shields.io/badge/quanteda-B9A4FF?style=flat-square" alt="quanteda">
+        <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+      </p>
+      <p><b>Результат:</b> исходный словарь помечал жалобой 44% пятизвёздочных отзывов; после сравнения продуктов с ингредиентом и без из 286 ингредиентов значимы 4, глицерин и спирт среди них нет.</p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="46%">
       <a href="./ml/arima-gdp-forecasting">
         <img src="ml/arima-gdp-forecasting/assets/banner.svg?v=12" alt="ARIMA vs SARIMAX" width="100%">
       </a>
@@ -279,7 +300,7 @@
 | Раздел | О чем |
 |---|---|
 | [tbank-intensive](./tbank-intensive) | Бизнес-продуктовая и системная аналитика: анализ данных, CustDev, PRD, API, A/B-тест |
-| [data-analysis](./data-analysis) | Исследование данных, сетевой анализ, визуализация |
+| [data-analysis](./data-analysis) | Исследование данных, сетевой анализ, текст-майнинг, визуализация |
 | [data-engineering](./data-engineering) | ETL на Spark, проектирование БД на PostgreSQL, ClickHouse, MongoDB, веб-скрейпинг |
 | [java](./java) | Клиент-серверное приложение и веб-приложение на двух стеках: сеть, многопоточность, JDBC, сервлеты, JSF, тесты |
 | [math](./math) | Комплексный анализ в коде: фракталы, бассейны Ньютона, конформные отображения |
@@ -306,6 +327,7 @@ projects/
 │   └── complex-plane-fractals/
 ├── data-analysis/       # анализ данных
 │   ├── resident-evil-network/
+│   ├── sephora-reviews-text-mining/
 │   └── movies-cleaning-clustering/
 ├── ml/                  # машинное обучение
 │   ├── telco-churn-prediction/
