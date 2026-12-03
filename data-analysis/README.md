@@ -6,7 +6,7 @@
   <tr>
     <td width="46%">
       <a href="./resident-evil-network">
-        <img src="resident-evil-network/assets/banner.svg?v=13" alt="Resident Evil Character Network" width="100%">
+        <img src="resident-evil-network/assets/banner.svg?v=14" alt="Resident Evil Character Network" width="100%">
       </a>
     </td>
     <td>
@@ -45,7 +45,7 @@
   <tr>
     <td width="46%">
       <a href="./sephora-reviews-text-mining">
-        <img src="sephora-reviews-text-mining/assets/banner.svg?v=3" alt="Ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
+        <img src="sephora-reviews-text-mining/assets/banner.svg?v=4" alt="Ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
       </a>
     </td>
     <td>
