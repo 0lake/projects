@@ -1,0 +1,104 @@
+{
+ "reviews": 850453,
+ "products_with_reviews": 2196,
+ "rating_counts": {
+  "1": 46664,
+  "2": 40536,
+  "3": 62099,
+  "4": 157569,
+  "5": 543585
+ },
+ "skin_counts": {
+  "combination": 417095,
+  "dry": 142144,
+  "normal": 101766,
+  "oily": 91946
+ },
+ "median_length": 262.0,
+ "by_rating": [
+  {
+   "rating": 1,
+   "reaction": 0.3248,
+   "side_effect_kw": 0.3316,
+   "original_lexicon": 0.5035
+  },
+  {
+   "rating": 2,
+   "reaction": 0.263,
+   "side_effect_kw": 0.286,
+   "original_lexicon": 0.4742
+  },
+  {
+   "rating": 3,
+   "reaction": 0.2086,
+   "side_effect_kw": 0.2676,
+   "original_lexicon": 0.4296
+  },
+  {
+   "rating": 4,
+   "reaction": 0.1833,
+   "side_effect_kw": 0.2724,
+   "original_lexicon": 0.4265
+  },
+  {
+   "rating": 5,
+   "reaction": 0.1753,
+   "side_effect_kw": 0.2704,
+   "original_lexicon": 0.4403
+  }
+ ],
+ "target_share": 0.0304,
+ "skin": [
+  {
+   "skin_type_clean": "combination",
+   "n": 417095,
+   "target": 0.0298,
+   "reaction": 0.1951,
+   "side_effect_kw": 0.2797,
+   "original_lexicon": 0.4277
+  },
+  {
+   "skin_type_clean": "dry",
+   "n": 142144,
+   "target": 0.0304,
+   "reaction": 0.1853,
+   "side_effect_kw": 0.256,
+   "original_lexicon": 0.4959
+  },
+  {
+   "skin_type_clean": "normal",
+   "n": 101766,
+   "target": 0.028,
+   "reaction": 0.1528,
+   "side_effect_kw": 0.2204,
+   "original_lexicon": 0.3511
+  },
+  {
+   "skin_type_clean": "oily",
+   "n": 91946,
+   "target": 0.0349,
+   "reaction": 0.2096,
+   "side_effect_kw": 0.3194,
+   "original_lexicon": 0.4821
+  }
+ ],
+ "complaint_types_in_negative": {
+  "сухость и шелушение": 0.2188,
+  "жирность и блеск": 0.1323,
+  "акне и поры": 0.198,
+  "раздражение и аллергия": 0.2961
+ },
+ "products_tested": 1416,
+ "reviews_in_products_tested": 807693,
+ "ingredients_tested": 285,
+ "significant_q05": [
+  "sclerocarya birrea seed oil",
+  "stearic acid",
+  "phenoxyethanol",
+  "tocopherol",
+  "1,2-hexanediol",
+  "hydrogenated lecithin",
+  "bakuchiol"
+ ],
+ "pmi_pairs": 1116
+}

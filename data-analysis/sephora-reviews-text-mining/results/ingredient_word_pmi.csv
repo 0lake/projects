@@ -1,0 +1,1117 @@
+ingredient,word,pairs,pmi
+mica,overhyp,78,1.53724
+bht,overhyp,64,1.49353
+mica,overr,48,1.39202
+titanium dioxide,overhyp,74,1.38246
+titanium dioxide,overr,49,1.34293
+bht,overr,37,1.2582
+butyrospermum parkii butter,overhyp,79,1.17732
+propylene glycol,garbag,31,0.97901
+aloe barbadensis leaf juice,gag,44,0.8979
+butyrospermum parkii butter,overr,44,0.88818
+lecithin,unus,55,0.74393
+caprylic/capric triglyceride,rot,37,0.72163
+tocopherol,crisco,41,0.71788
+parfum,garbag,40,0.66594
+tin oxide,shame,31,0.64953
+tin oxide,sadli,129,0.64099
+helianthus annuus seed oil,gag,43,0.63876
+ethylhexylglycerin,subpar,33,0.63277
+alcohol,unus,33,0.62225
+tin oxide,nope,38,0.61962
+phenoxyethanol,stye,31,0.61566
+tin oxide,useless,30,0.58303
+helianthus annuus seed oil,rancid,60,0.57599
+helianthus annuus seed oil,disgust,125,0.56555
+caprylic/capric triglyceride,moldi,32,0.56165
+sodium hyaluronate,elmer',33,0.56134
+caprylyl glycol,elmer',34,0.56053
+propanediol,overhyp,144,0.55481
+butyl methoxydibenzoylmethane,return,86,0.54364
+cetearyl alcohol,unus,70,0.53819
+sodium hyaluronate,moldi,40,0.52113
+mica,useless,89,0.48599
+phenoxyethanol,mildew,41,0.48558
+hexyl cinnamal,return,324,0.47752
+lecithin,dud,31,0.47253
+iron oxides,shame,43,0.47123
+chlorphenesin,mediocr,73,0.46945
+butyl methoxydibenzoylmethane,unfortun,67,0.4642
+mica,nope,108,0.46069
+tin oxide,meh,46,0.45135
+glycerin,stye,37,0.44899
+butylene glycol,elmer',37,0.44511
+chlorphenesin,overhyp,50,0.43655
+chlorphenesin,shame,116,0.42828
+carbomer,unimpress,63,0.41827
+tin oxide,unfortun,418,0.41821
+carbomer,mediocr,105,0.40888
+propylene glycol,nope,48,0.39366
+mica,meh,140,0.39118
+titanium dioxide,useless,88,0.39085
+mica,bummer,87,0.38898
+benzyl alcohol,mediocr,39,0.37807
+aloe barbadensis leaf juice,batch,81,0.3771
+linalool,nauseat,44,0.36323
+parfum,useless,61,0.36308
+hexyl cinnamal,unfortun,246,0.36093
+phenoxyethanol,clung,41,0.36005
+chlorphenesin,meh,188,0.35734
+iron oxides,bummer,42,0.35387
+mica,mediocr,49,0.35348
+iron oxides,return,759,0.3477
+aloe barbadensis leaf juice,unimpress,33,0.34713
+mica,sadli,332,0.33891
+caprylic/capric triglyceride,batch,187,0.33268
+titanium dioxide,mediocr,51,0.33236
+synthetic fluorphlogopite,unfortun,207,0.3309
+caprylic/capric triglyceride,flop,37,0.327
+chlorphenesin,broke,1469,0.3188
+ethylhexylglycerin,flop,45,0.31839
+caprylic/capric triglyceride,gag,70,0.3163
+glycerin,clung,53,0.30849
+glycerin,curdl,30,0.30689
+chlorphenesin,overr,31,0.30211
+tocopherol,rot,44,0.29822
+limonene,nauseat,44,0.29588
+parfum/fragrance,shame,44,0.29496
+titanium dioxide,bummer,86,0.29347
+water,stye,38,0.292
+cetearyl alcohol,mediocr,90,0.28923
+hydroxycitronellal,broke,83,0.28505
+tin oxide,return,463,0.28498
+iron oxides,trash,30,0.28348
+chlorphenesin,sadli,439,0.2828
+citric acid,rot,36,0.28252
+squalane,mediocr,108,0.28081
+iron oxides,batch,33,0.27955
+iron oxides,unfortun,594,0.2748
+helianthus annuus seed oil,batch,88,0.27071
+glyceryl stearate,unus,56,0.26709
+lecithin,meh,168,0.26648
+stearic acid,shame,95,0.25979
+tocopherol,dud,88,0.25826
+sodium chloride,shame,84,0.25396
+sodium chloride,broke,1146,0.25191
+stearic acid,bummer,100,0.25038
+squalane,flop,30,0.24544
+propanediol,overr,79,0.24388
+cetyl alcohol,unfortun,1224,0.23899
+cetearyl alcohol,shame,142,0.2378
+caprylyl glycol,rot,35,0.23514
+titanium dioxide,return,1498,0.23421
+lecithin,mediocr,59,0.23368
+mica,return,1416,0.23183
+titanium dioxide,sadli,325,0.22934
+caprylic/capric triglyceride,rancid,96,0.22858
+tocopheryl acetate,unus,74,0.22805
+phenoxyethanol,subpar,43,0.22713
+phenoxyethanol,elmer',43,0.22713
+propylene glycol,meh,58,0.22277
+phenoxyethanol,unaccept,41,0.22255
+cetyl alcohol,meh,130,0.2209
+butyrospermum parkii butter,unus,38,0.21992
+tocopherol,rancid,152,0.21816
+"1,2-hexanediol",overhyp,62,0.21783
+benzyl salicylate,sadli,58,0.21541
+chlorphenesin,unus,40,0.21309
+helianthus annuus seed oil,mediocr,59,0.21305
+sodium hyaluronate,meh,428,0.20706
+camellia sinensis leaf extract,unimpress,44,0.20672
+benzyl salicylate,unfortun,218,0.20671
+parfum,mediocr,33,0.20526
+water,curdl,32,0.20454
+water,unpleasantli,32,0.20454
+benzyl salicylate,return,264,0.20218
+alcohol denat,nope,81,0.19879
+camellia sinensis leaf extract,overr,35,0.1985
+sodium benzoate,receipt,43,0.19845
+glycerin,mildew,45,0.19796
+pentylene glycol,culprit,94,0.19727
+titanium dioxide,nope,95,0.19683
+geraniol,gag,30,0.19668
+butyl methoxydibenzoylmethane,broke,48,0.19544
+tocopherol,mediocr,189,0.19377
+hexyl cinnamal,broke,189,0.19302
+xanthan gum,mediocr,144,0.19127
+helianthus annuus seed oil,unus,38,0.18986
+butylene glycol,subpar,31,0.18985
+stearic acid,broke,1236,0.18928
+caprylic/capric triglyceride,mediocr,118,0.18756
+squalane,batch,145,0.1867
+silica,bummer,108,0.1867
+glycerin,subpar,56,0.1863
+propylene glycol,return,638,0.18453
+water,mildew,51,0.18307
+sodium hydroxide,mediocr,128,0.18276
+sodium benzoate,unimpress,82,0.18178
+helianthus annuus seed oil,bummer,100,0.18152
+sodium chloride,garbag,43,0.18038
+titanium dioxide,shame,75,0.17944
+iron oxides,sadli,147,0.17906
+xanthan gum,broke,3187,0.17788
+chlorphenesin,culprit,56,0.17752
+propylene glycol,shame,33,0.17674
+benzyl benzoate,meh,41,0.176
+sodium chloride,sadli,333,0.17544
+aloe barbadensis leaf juice,return,1545,0.17522
+phenoxyethanol,mediocr,247,0.17476
+benzyl benzoate,return,461,0.1694
+sodium hyaluronate,nauseat,59,0.16826
+butyrospermum parkii butter,mediocr,56,0.16782
+cetyl alcohol,sadli,308,0.1673
+water,clung,55,0.16647
+sodium benzoate,mediocr,136,0.16533
+mica,unfortun,1113,0.1652
+titanium dioxide,meh,126,0.16034
+carbomer,meh,246,0.16027
+mica,shame,70,0.15873
+hydroxycitronellal,unfortun,88,0.15708
+propylene glycol,unfortun,515,0.15629
+geraniol,unimpress,32,0.15405
+butylene glycol,rot,39,0.15385
+chlorphenesin,nope,120,0.15355
+ethylhexylglycerin,meh,392,0.15174
+caprylic/capric triglyceride,disgust,191,0.15171
+sodium hyaluronate,unimpress,88,0.14826
+dimethicone,unfortun,2677,0.14733
+stearic acid,return,1688,0.14581
+caprylic/capric triglyceride,unus,75,0.14527
+"1,2-hexanediol",culprit,79,0.14488
+potassium sorbate,receipt,39,0.14481
+cetearyl alcohol,bummer,141,0.14419
+sodium hyaluronate,mediocr,147,0.14214
+lecithin,unimpress,33,0.14179
+titanium dioxide,trash,58,0.14022
+glycerin,stench,55,0.13954
+tocopheryl acetate,mediocr,106,0.13498
+cetyl alcohol,mediocr,44,0.13484
+xanthan gum,overhyp,97,0.13432
+xanthan gum,culprit,130,0.13425
+sodium hyaluronate,dud,65,0.13214
+squalane,rancid,77,0.13141
+chlorphenesin,bummer,100,0.13074
+camellia sinensis leaf extract,mediocr,70,0.13022
+silica,shame,98,0.12994
+propanediol,nope,313,0.12887
+cetearyl alcohol,unimpress,48,0.12869
+tocopherol,gag,98,0.12834
+chlorphenesin,unfortun,1491,0.12788
+glycerin,moldi,67,0.12729
+caprylic/capric triglyceride,shame,185,0.12698
+ethylhexylglycerin,overhyp,97,0.12689
+squalane,unfortun,2512,0.12673
+titanium dioxide,unfortun,1144,0.126
+tocopheryl acetate,refund,61,0.12598
+sodium chloride,mediocr,47,0.12555
+sodium hyaluronate,unus,95,0.12386
+cetyl alcohol,culprit,41,0.1235
+phenoxyethanol,unus,156,0.12333
+cetearyl alcohol,sadli,549,0.12314
+caprylyl glycol,bummer,259,0.12266
+citral,broke,1251,0.12124
+phenoxyethanol,nope,487,0.12121
+aloe barbadensis leaf juice,bummer,82,0.12119
+sodium hydroxide,unimpress,73,0.11894
+ethylhexylglycerin,unus,90,0.11729
+cetearyl alcohol,unfortun,2067,0.11689
+squalane,sadli,659,0.11516
+glyceryl stearate,mediocr,77,0.11499
+squalane,unus,63,0.11474
+water,subpar,61,0.11421
+tocopherol,unus,117,0.11343
+caprylic/capric triglyceride,sadli,767,0.1131
+citronellol,culprit,45,0.11306
+ethylhexylglycerin,unfortun,3546,0.11207
+cetearyl alcohol,batch,114,0.11113
+aloe barbadensis leaf juice,mediocr,47,0.11096
+propanediol,shame,247,0.11086
+xanthan gum,unfortun,3524,0.11053
+xanthan gum,meh,379,0.11052
+phenoxyethanol,broke,5276,0.11018
+parfum/fragrance,sadli,162,0.1098
+xanthan gum,unus,89,0.10861
+xanthan gum,receipt,42,0.10797
+aloe barbadensis leaf juice,sadli,321,0.1079
+benzyl alcohol,meh,90,0.10764
+xanthan gum,sadli,929,0.10598
+camellia sinensis leaf extract,broke,1537,0.10539
+squalane,unimpress,57,0.10517
+caprylic/capric triglyceride,bummer,193,0.10464
+hydroxycitronellal,return,103,0.10341
+ethylhexylglycerin,sadli,932,0.10319
+helianthus annuus seed oil,trash,71,0.10245
+phenoxyethanol,unimpress,140,0.10203
+potassium sorbate,unimpress,73,0.10127
+ethylhexylglycerin,receipt,42,0.10053
+camellia sinensis leaf extract,return,2155,0.09986
+sodium chloride,return,1451,0.09925
+bht,nope,71,0.09725
+phenoxyethanol,meh,651,0.09603
+water,moldi,75,0.09456
+stearic acid,unfortun,1341,0.09455
+glycerin,mediocr,313,0.09449
+dimethicone,shame,163,0.09414
+phenoxyethanol,unfortun,6042,0.0934
+stearic acid,sadli,354,0.09197
+mica,garbag,36,0.09184
+pentylene glycol,mediocr,93,0.0913
+ethylhexylglycerin,mediocr,135,0.09072
+glycerin,unimpress,186,0.08999
+cetearyl alcohol,broke,1751,0.0899
+xanthan gum,unimpress,80,0.08963
+sodium hyaluronate,unfortun,3667,0.08905
+mica,trash,53,0.08899
+carbomer,culprit,79,0.08895
+phenoxyethanol,return,7317,0.08888
+caprylyl glycol,mediocr,146,0.08842
+sodium chloride,culprit,43,0.08776
+squalane,dud,42,0.08554
+iron oxides,meh,56,0.08477
+lecithin,shame,87,0.08466
+synthetic fluorphlogopite,return,212,0.0846
+sodium hyaluronate,sadli,966,0.08345
+sodium benzoate,broke,2870,0.08327
+sodium chloride,unfortun,1181,0.08295
+caprylic/capric triglyceride,unfortun,2840,0.08278
+lecithin,unfortun,1375,0.08245
+silica,unfortun,1499,0.08053
+xanthan gum,bummer,231,0.08035
+synthetic fluorphlogopite,sadli,46,0.07989
+sodium hydroxide,unus,78,0.07969
+propanediol,bummer,256,0.07908
+camellia sinensis leaf extract,bummer,117,0.07856
+squalane,nauseat,37,0.07852
+stearic acid,disgust,85,0.07802
+propanediol,meh,411,0.07794
+pentylene glycol,dud,41,0.07699
+water,unimpress,211,0.07646
+sodium chloride,trash,59,0.0759
+stearic acid,culprit,48,0.07476
+phenoxyethanol,worthless,37,0.07445
+parfum,disgust,50,0.07408
+aloe barbadensis leaf juice,culprit,43,0.07318
+tocopherol,bummer,301,0.07241
+tocopheryl acetate,unfortun,2626,0.07191
+carbomer,bummer,144,0.07182
+cetearyl alcohol,gag,42,0.07179
+chlorphenesin,unimpress,33,0.07038
+water,strangest,30,0.06961
+water,sadden,36,0.06961
+parfum,trash,39,0.06856
+phenoxyethanol,sadli,1567,0.06529
+propanediol,unfortun,3787,0.06485
+tocopherol,meh,481,0.06455
+pentylene glycol,unfortun,2362,0.06413
+potassium sorbate,meh,332,0.06326
+sodium benzoate,culprit,119,0.06323
+propanediol,unimpress,87,0.06112
+helianthus annuus seed oil,broke,1186,0.06085
+potassium sorbate,dud,53,0.06031
+caprylyl glycol,unfortun,3704,0.05965
+squalane,culprit,87,0.0594
+aloe barbadensis leaf juice,broke,1013,0.05935
+citric acid,receipt,44,0.05907
+pentylene glycol,nope,186,0.05833
+glycerin,worthless,49,0.05778
+sodium hyaluronate,rot,30,0.05662
+caprylyl glycol,nope,292,0.05545
+caprylyl glycol,meh,397,0.05471
+tocopherol,unfortun,4441,0.05439
+silica,return,1788,0.05414
+camellia sinensis leaf extract,unfortun,1718,0.05364
+glycerin,receipt,94,0.05337
+mica,disgust,66,0.05253
+phenoxyethanol,dud,101,0.0519
+citronellol,unus,30,0.04909
+propanediol,sadli,990,0.0482
+sodium hydroxide,receipt,36,0.04699
+glycerin,vomit,42,0.04689
+cetearyl alcohol,garbag,67,0.04661
+glyceryl stearate,shame,120,0.04577
+squalane,shame,150,0.04542
+tocopherol,sadli,1167,0.04522
+phenoxyethanol,bummer,391,0.04468
+carbomer,unfortun,2111,0.04453
+water,vomit,48,0.04407
+iron oxides,nope,40,0.04325
+chlorphenesin,return,1706,0.04148
+water,elmer',58,0.04146
+glycerin,unfortun,7807,0.04121
+butyrospermum parkii butter,sadli,351,0.04089
+mica,culprit,37,0.03876
+squalane,meh,254,0.03773
+squalane,bummer,158,0.03697
+phenoxyethanol,shame,367,0.03671
+benzyl alcohol,useless,51,0.03657
+pentylene glycol,broke,2000,0.03649
+butyrospermum parkii butter,culprit,48,0.03597
+butylene glycol,unfortun,4295,0.03582
+ethylhexylglycerin,bummer,225,0.03495
+linalool,unimpress,53,0.03493
+cetearyl alcohol,return,2370,0.0335
+caprylic/capric triglyceride,meh,295,0.03261
+lecithin,nope,105,0.03232
+lecithin,broke,1146,0.03199
+glycerin,overhyp,210,0.03179
+glycerin,meh,834,0.0315
+sodium benzoate,meh,345,0.03145
+silica,sadli,383,0.03086
+sodium benzoate,unus,81,0.02925
+sodium hyaluronate,receipt,42,0.0291
+caprylyl glycol,sadli,959,0.02908
+sodium benzoate,overr,59,0.0288
+"1,2-hexanediol",meh,216,0.02857
+butylene glycol,mediocr,165,0.02751
+lecithin,sadli,350,0.02735
+citric acid,dud,62,0.02682
+sodium benzoate,unfortun,3196,0.02611
+iron oxides,useless,32,0.02577
+glycerin,crisco,45,0.02512
+sodium hydroxide,broke,2562,0.02437
+sodium benzoate,sadli,844,0.02407
+aloe barbadensis leaf juice,unfortun,1145,0.0237
+camellia sinensis leaf extract,nope,133,0.02325
+panthenol,unfortun,1450,0.02304
+carbomer,sadli,550,0.02302
+caprylyl glycol,culprit,131,0.02255
+panthenol,mediocr,56,0.02237
+parfum/fragrance,meh,62,0.02217
+caprylyl glycol,shame,228,0.02216
+helianthus annuus seed oil,return,1624,0.02119
+butyrospermum parkii butter,rancid,40,0.02109
+limonene,unimpress,55,0.02102
+alcohol,nope,68,0.02082
+caprylic/capric triglyceride,return,3304,0.02037
+fragrance,nope,94,0.02009
+ethylhexylglycerin,nope,263,0.01986
+helianthus annuus seed oil,sadli,353,0.01903
+phenoxyethanol,rot,48,0.01862
+water,unfortun,8800,0.01849
+water,meh,946,0.01783
+glyceryl stearate,unfortun,1862,0.01703
+water,overhyp,238,0.01689
+pentylene glycol,bummer,153,0.01679
+propanediol,dud,63,0.01639
+glycerin,dud,132,0.01616
+fragrance,unfortun,1185,0.01533
+water,mediocr,339,0.01415
+stearic acid,mediocr,49,0.01397
+sodium chloride,nope,89,0.01373
+"1,2-hexanediol",bummer,133,0.01311
+dimethicone,sadli,645,0.01299
+ethylhexylglycerin,shame,209,0.01194
+butylene glycol,sadli,1117,0.0117
+tocopheryl acetate,sadli,666,0.01154
+tocopheryl acetate,unimpress,58,0.0114
+propanediol,mediocr,141,0.01137
+sodium hyaluronate,overr,64,0.01076
+helianthus annuus seed oil,unfortun,1327,0.01055
+dimethicone,mediocr,94,0.00933
+citric acid,broke,3071,0.00838
+phenoxyethanol,receipt,68,0.00817
+citronellol,broke,995,0.00778
+sodium hydroxide,nope,232,0.00777
+tocopherol,unimpress,99,0.00724
+tocopheryl acetate,return,3048,0.00616
+xanthan gum,return,3980,0.00535
+water,dud,150,0.00512
+butyrospermum parkii butter,disgust,83,0.00487
+cetyl alcohol,broke,898,0.00454
+ethylhexylglycerin,return,3997,0.00406
+glyceryl stearate,sadli,488,0.00404
+fragrance,garbag,40,0.00355
+citric acid,meh,381,0.0021
+glycerin,sadden,30,0.00204
+carbomer,broke,1769,0.00191
+dimethicone,bummer,162,0.00185
+pentylene glycol,meh,243,8e-05
+benzyl salicylate,broke,163,-0.00038
+silica,nope,112,-0.00106
+pentylene glycol,unimpress,52,-0.00106
+fragrance,shame,74,-0.0014
+aloe barbadensis leaf juice,meh,121,-0.00164
+butylene glycol,broke,3612,-0.00168
+butylene glycol,flop,46,-0.00262
+citral,unfortun,1330,-0.00278
+tocopherol,nauseat,65,-0.00296
+propanediol,batch,200,-0.00345
+lecithin,culprit,47,-0.00383
+glycerin,sadli,2001,-0.00392
+citric acid,culprit,128,-0.00413
+potassium sorbate,unfortun,2946,-0.00417
+caprylic/capric triglyceride,dud,46,-0.00422
+parfum/fragrance,unfortun,566,-0.0043
+aloe barbadensis leaf juice,disgust,72,-0.00433
+coumarin,unfortun,76,-0.00489
+cetearyl alcohol,overr,35,-0.00506
+sodium hyaluronate,overhyp,93,-0.0053
+butyrospermum parkii butter,unfortun,1284,-0.00691
+citric acid,unfortun,3520,-0.00712
+butyrospermum parkii butter,meh,138,-0.00789
+citric acid,unimpress,81,-0.00846
+xanthan gum,shame,205,-0.0085
+sodium hydroxide,meh,312,-0.00871
+fragrance,mediocr,45,-0.00968
+water,culprit,313,-0.01044
+chlorphenesin,trash,68,-0.01061
+cetyl alcohol,batch,57,-0.01083
+lecithin,return,1565,-0.01156
+linalool,broke,1923,-0.01165
+sodium hyaluronate,shame,216,-0.01196
+caprylyl glycol,broke,3042,-0.01204
+parfum,meh,79,-0.01223
+tocopherol,return,5146,-0.01378
+propanediol,rot,30,-0.01403
+parfum,nope,58,-0.01413
+cetearyl alcohol,meh,203,-0.01417
+propanediol,garbag,122,-0.0143
+sodium hyaluronate,batch,189,-0.01441
+butylene glycol,shame,262,-0.01472
+dimethicone,return,2905,-0.01549
+sodium hydroxide,unfortun,2886,-0.01619
+cetearyl alcohol,nope,149,-0.01642
+tocopherol,shame,267,-0.0171
+glycerin,culprit,272,-0.01753
+fragrance,return,1407,-0.01767
+phenoxyethanol,refund,125,-0.01964
+caprylic/capric triglyceride,garbag,90,-0.02008
+silica,mediocr,54,-0.02056
+cetyl alcohol,return,1242,-0.02069
+ethylhexylglycerin,batch,179,-0.02141
+limonene,broke,2000,-0.02235
+bht,unfortun,826,-0.02335
+tocopherol,batch,233,-0.02341
+tocopherol,broke,3630,-0.02416
+glycerin,return,9061,-0.02462
+glycerin,flop,82,-0.02535
+glyceryl stearate,bummer,121,-0.02567
+caprylyl glycol,dud,60,-0.02722
+pentylene glycol,shame,140,-0.0279
+water,sadli,2253,-0.02826
+alcohol,unfortun,831,-0.02878
+water,stench,56,-0.02993
+xanthan gum,batch,177,-0.03018
+phenoxyethanol,culprit,201,-0.03202
+benzyl benzoate,unfortun,330,-0.03216
+tocopherol,flop,46,-0.03228
+potassium sorbate,nauseat,44,-0.03233
+stearic acid,batch,68,-0.0324
+alcohol,mediocr,32,-0.03367
+glycerin,rot,62,-0.03407
+xanthan gum,trash,160,-0.03443
+sodium hyaluronate,return,4088,-0.0349
+ethylhexylglycerin,overr,59,-0.03517
+camellia sinensis leaf extract,sadli,427,-0.03587
+camellia sinensis leaf extract,shame,102,-0.03596
+glycerin,elmer',48,-0.0361
+citric acid,sadli,912,-0.03668
+linalool,unfortun,2189,-0.0371
+butylene glycol,unimpress,94,-0.03787
+citronellol,trash,56,-0.03968
+bht,trash,41,-0.03968
+"1,2-hexanediol",mediocr,74,-0.03998
+titanium dioxide,culprit,37,-0.04007
+water,nope,668,-0.04026
+tocopheryl acetate,nope,192,-0.04094
+citral,culprit,47,-0.04106
+citronellol,mediocr,43,-0.04307
+phenoxyethanol,garbag,187,-0.04356
+glycerin,nope,582,-0.04362
+propylene glycol,bummer,30,-0.04418
+phenoxyethanol,crisco,32,-0.04481
+linalool,culprit,79,-0.04503
+alcohol,broke,709,-0.04547
+ethylhexylglycerin,broke,2744,-0.04547
+water,broke,7263,-0.04608
+caprylyl glycol,return,4179,-0.04701
+fragrance,sadli,300,-0.04761
+stearic acid,trash,61,-0.0477
+sodium chloride,meh,116,-0.04793
+limonene,unfortun,2276,-0.04822
+stearic acid,nope,96,-0.04874
+tocopherol,culprit,150,-0.04911
+disodium edta,unfortun,2073,-0.04913
+"1,2-hexanediol",unfortun,1903,-0.04919
+ethylhexylglycerin,unimpress,73,-0.04992
+carbomer,unus,50,-0.04998
+parfum,sadli,189,-0.0518
+sodium chloride,bummer,72,-0.05185
+water,worthless,52,-0.05195
+limonene,meh,244,-0.05283
+bht,sadli,214,-0.05297
+water,return,10172,-0.05322
+bht,meh,87,-0.05347
+glycerin,letdown,35,-0.05568
+water,overr,154,-0.05592
+linalool,sadli,571,-0.0569
+phenoxyethanol,moldi,44,-0.05744
+water,nauseat,127,-0.05916
+benzyl alcohol,unfortun,745,-0.06005
+glycerin,broke,6279,-0.06065
+butylene glycol,return,4880,-0.0607
+squalane,broke,1902,-0.06222
+sodium hyaluronate,nope,261,-0.06259
+alcohol denat,culprit,31,-0.06336
+citronellol,unfortun,1097,-0.06379
+tocopheryl acetate,shame,151,-0.06386
+glyceryl stearate,broke,1519,-0.06433
+carbomer,overhyp,53,-0.06438
+bht,mediocr,31,-0.06534
+parfum/fragrance,broke,468,-0.06622
+alpha-isomethyl ionone,unfortun,131,-0.06652
+water,receipt,99,-0.06733
+squalane,gag,46,-0.06842
+ethylhexylglycerin,refund,70,-0.06864
+sodium hyaluronate,broke,2837,-0.06882
+sodium benzoate,return,3635,-0.06894
+phenoxyethanol,trash,271,-0.06916
+alcohol denat,broke,734,-0.0699
+pentylene glycol,sadli,569,-0.07047
+tocopherol,nope,322,-0.07052
+dimethicone,unimpress,53,-0.07098
+cetyl alcohol,nope,78,-0.07216
+citric acid,mediocr,130,-0.0723
+lecithin,trash,62,-0.07246
+cetyl alcohol,bummer,66,-0.07293
+pentylene glycol,garbag,73,-0.07488
+sodium hyaluronate,bummer,219,-0.07548
+geraniol,culprit,43,-0.07551
+propanediol,receipt,41,-0.07632
+caprylic/capric triglyceride,broke,2195,-0.07652
+citric acid,refund,75,-0.07767
+sodium hyaluronate,trash,164,-0.07768
+hexyl cinnamal,sadli,48,-0.07772
+xanthan gum,flop,34,-0.07857
+water,unus,208,-0.07902
+caprylyl glycol,flop,37,-0.07932
+geraniol,broke,1020,-0.0794
+tocopheryl acetate,nauseat,36,-0.07987
+potassium sorbate,mediocr,108,-0.08002
+sodium hydroxide,sadli,730,-0.08039
+limonene,mediocr,86,-0.08043
+water,bummer,550,-0.08044
+alcohol,sadli,212,-0.08065
+parfum,return,851,-0.08067
+tocopheryl acetate,meh,254,-0.08113
+glycerin,garbag,244,-0.08164
+silica,meh,144,-0.0824
+glycerin,overr,132,-0.08285
+water,shame,518,-0.08351
+glyceryl stearate,unimpress,40,-0.08351
+glycerin,unus,181,-0.08415
+aloe barbadensis leaf juice,nope,84,-0.08428
+caprylyl glycol,receipt,40,-0.08517
+dimethicone,nope,180,-0.08638
+water,rewash,50,-0.08651
+xanthan gum,nope,243,-0.08681
+sodium benzoate,overhyp,80,-0.08713
+tocopherol,overhyp,109,-0.08721
+cetearyl alcohol,culprit,65,-0.08972
+tocopherol,overr,74,-0.09073
+ethylhexylglycerin,dud,53,-0.09088
+limonene,sadli,584,-0.09177
+parfum/fragrance,return,647,-0.09207
+stearic acid,rancid,36,-0.09211
+glycerin,shame,449,-0.09428
+glycerin,refund,159,-0.09447
+butylene glycol,nope,310,-0.09566
+stearic acid,garbag,40,-0.09566
+water,rot,68,-0.09627
+glycerin,bummer,475,-0.09649
+dimethicone,broke,1951,-0.0967
+ethylhexylglycerin,trash,154,-0.09701
+dimethicone,culprit,82,-0.09717
+tocopherol,garbag,136,-0.09786
+disodium edta,sadli,530,-0.09788
+alcohol,shame,50,-0.09914
+tocopheryl acetate,bummer,156,-0.10027
+propanediol,broke,2914,-0.10084
+"1,2-hexanediol",broke,1584,-0.10152
+disodium edta,return,2428,-0.10182
+lecithin,bummer,81,-0.10185
+water,flop,89,-0.10263
+cetyl alcohol,shame,61,-0.10318
+water,trash,406,-0.10336
+fragrance,bummer,73,-0.10444
+benzyl alcohol,batch,40,-0.10454
+silica,batch,73,-0.10475
+disodium edta,mediocr,77,-0.10604
+potassium sorbate,nope,217,-0.10632
+propanediol,unus,85,-0.10726
+squalane,return,2594,-0.10766
+carbomer,overr,35,-0.1078
+fragrance,meh,117,-0.10804
+butylene glycol,meh,418,-0.10833
+glycerin,rewash,43,-0.10864
+benzyl benzoate,broke,270,-0.1093
+sodium hydroxide,bummer,181,-0.11013
+sodium hydroxide,garbag,92,-0.11053
+glycerin,nauseat,107,-0.11092
+xanthan gum,dud,52,-0.11092
+chlorphenesin,garbag,43,-0.11096
+tocopherol,moldi,32,-0.11174
+bht,bummer,52,-0.11183
+helianthus annuus seed oil,shame,77,-0.11213
+citral,sadli,326,-0.11236
+linalool,return,2524,-0.1124
+cetearyl alcohol,disgust,113,-0.11308
+butyrospermum parkii butter,batch,66,-0.11427
+caprylyl glycol,unus,83,-0.11483
+ethylhexylglycerin,garbag,103,-0.11645
+alcohol denat,shame,52,-0.11698
+glycerin,trash,351,-0.1179
+potassium sorbate,sadli,720,-0.11795
+panthenol,bummer,88,-0.11829
+parfum/fragrance,bummer,35,-0.1186
+sodium hydroxide,return,3265,-0.11892
+potassium sorbate,broke,2348,-0.11913
+citral,unus,31,-0.12046
+propanediol,return,4044,-0.12116
+parfum,shame,43,-0.1222
+panthenol,meh,141,-0.12231
+citric acid,return,3940,-0.12523
+camellia sinensis leaf extract,batch,84,-0.12588
+citronellol,meh,113,-0.12603
+sodium hydroxide,dud,46,-0.12638
+aloe barbadensis leaf juice,useless,66,-0.12775
+sodium hydroxide,gag,56,-0.12779
+phenoxyethanol,flop,57,-0.12809
+helianthus annuus seed oil,garbag,41,-0.1289
+glycerin,putrid,30,-0.12921
+geraniol,unfortun,1141,-0.13003
+aloe barbadensis leaf juice,garbag,35,-0.13119
+glyceryl stearate,return,2041,-0.13128
+citral,mediocr,47,-0.1316
+water,smh,41,-0.13181
+geraniol,mediocr,44,-0.13288
+benzyl alcohol,nope,56,-0.13295
+alcohol,return,939,-0.13324
+butyrospermum parkii butter,nope,93,-0.13334
+sodium benzoate,refund,64,-0.13395
+disodium edta,broke,1687,-0.13403
+water,insult,32,-0.13426
+disodium edta,unimpress,45,-0.13462
+potassium sorbate,batch,149,-0.13487
+caprylic/capric triglyceride,overr,45,-0.13494
+alcohol denat,return,987,-0.13573
+parfum,unfortun,674,-0.13634
+mica,batch,50,-0.1365
+ethylhexylglycerin,useless,191,-0.13718
+glycerin,batch,382,-0.13723
+cetearyl alcohol,trash,87,-0.13738
+carbomer,return,2259,-0.13845
+geraniol,meh,122,-0.13845
+"1,2-hexanediol",shame,113,-0.13858
+panthenol,garbag,44,-0.14241
+caprylic/capric triglyceride,nauseat,37,-0.14248
+linalool,dud,35,-0.14277
+linalool,bummer,136,-0.14463
+camellia sinensis leaf extract,meh,161,-0.14503
+potassium sorbate,gag,56,-0.14546
+potassium sorbate,return,3241,-0.14723
+propylene glycol,broke,360,-0.14792
+linalool,meh,218,-0.14804
+carbomer,nope,146,-0.14851
+tocopherol,receipt,46,-0.1506
+benzyl alcohol,sadli,185,-0.15085
+fragrance,trash,53,-0.15131
+fragrance,broke,911,-0.15166
+sodium benzoate,garbag,96,-0.15402
+ethylhexylglycerin,culprit,107,-0.15409
+propanediol,culprit,118,-0.155
+sodium hyaluronate,flop,34,-0.15743
+squalane,nope,163,-0.15832
+butyrospermum parkii butter,shame,73,-0.15903
+bht,return,913,-0.15961
+limonene,bummer,141,-0.15988
+squalane,disgust,132,-0.16032
+caprylic/capric triglyceride,culprit,87,-0.1616
+panthenol,return,1548,-0.16334
+water,garbag,264,-0.16345
+glycerin,smh,35,-0.16461
+caprylic/capric triglyceride,nope,189,-0.16581
+geraniol,nope,88,-0.16584
+caprylic/capric triglyceride,trash,120,-0.16589
+phenoxyethanol,overr,93,-0.16616
+tocopheryl acetate,overr,41,-0.1671
+caprylic/capric triglyceride,unimpress,55,-0.16737
+disodium edta,nope,151,-0.16739
+water,unlucki,32,-0.16743
+glyceryl stearate,disgust,105,-0.16818
+water,refund,173,-0.16819
+limonene,culprit,76,-0.16823
+tocopherol,disgust,244,-0.16836
+citric acid,trash,158,-0.16859
+phenoxyethanol,disgust,323,-0.16885
+limonene,return,2543,-0.16892
+helianthus annuus seed oil,meh,126,-0.16919
+panthenol,culprit,46,-0.17089
+phenoxyethanol,useless,322,-0.1712
+butylene glycol,bummer,249,-0.17155
+sodium hyaluronate,culprit,111,-0.17257
+citral,bummer,79,-0.17514
+phenoxyethanol,stench,33,-0.1755
+disodium edta,unus,48,-0.17633
+benzyl alcohol,bummer,46,-0.17651
+aloe barbadensis leaf juice,trash,50,-0.17747
+alcohol,disgust,48,-0.17934
+panthenol,sadli,333,-0.18051
+citronellol,batch,56,-0.18111
+carbomer,shame,114,-0.1818
+tin oxide,broke,238,-0.18196
+water,batch,424,-0.1822
+xanthan gum,overr,53,-0.18245
+carbomer,dud,31,-0.18388
+tocopherol,trash,189,-0.18393
+propanediol,trash,160,-0.18396
+pentylene glycol,return,2416,-0.184
+phenoxyethanol,batch,276,-0.18421
+butylene glycol,receipt,44,-0.18507
+citral,return,1423,-0.18601
+sodium benzoate,nauseat,42,-0.18667
+linalool,nope,156,-0.18691
+titanium dioxide,disgust,59,-0.18805
+alcohol denat,unfortun,783,-0.18903
+glyceryl stearate,trash,81,-0.18965
+potassium sorbate,culprit,94,-0.18978
+benzyl alcohol,shame,43,-0.19039
+xanthan gum,refund,64,-0.19048
+cetearyl alcohol,rancid,51,-0.1915
+sodium chloride,batch,54,-0.19328
+squalane,trash,101,-0.19357
+glyceryl stearate,batch,89,-0.19519
+citric acid,nauseat,47,-0.19693
+citric acid,unus,78,-0.19773
+sodium hyaluronate,gag,63,-0.19815
+glycerin,unaccept,41,-0.19938
+propanediol,nauseat,48,-0.20007
+caprylyl glycol,overr,57,-0.20023
+titanium dioxide,garbag,31,-0.20272
+caprylyl glycol,garbag,105,-0.20401
+"1,2-hexanediol",sadli,452,-0.20416
+caprylic/capric triglyceride,useless,149,-0.20443
+bht,shame,46,-0.2053
+camellia sinensis leaf extract,disgust,92,-0.20614
+camellia sinensis leaf extract,culprit,52,-0.20809
+citronellol,return,1205,-0.20906
+xanthan gum,nauseat,43,-0.20925
+butylene glycol,useless,232,-0.20935
+camellia sinensis leaf extract,refund,32,-0.21089
+geraniol,sadli,285,-0.21239
+sodium benzoate,shame,171,-0.2136
+titanium dioxide,batch,50,-0.21533
+lecithin,garbag,38,-0.21788
+citral,rancid,35,-0.2182
+silica,useless,78,-0.21856
+citral,meh,123,-0.22055
+sodium hydroxide,shame,158,-0.22278
+potassium sorbate,unus,64,-0.22337
+glycerin,useless,416,-0.22361
+sodium hyaluronate,useless,189,-0.2238
+citric acid,garbag,103,-0.22502
+citral,shame,72,-0.22558
+squalane,refund,44,-0.22647
+panthenol,shame,77,-0.22752
+sodium hydroxide,batch,138,-0.22784
+propanediol,flop,34,-0.22809
+water,putrid,32,-0.23156
+citric acid,nope,238,-0.23282
+dimethicone,unus,52,-0.23329
+citric acid,gag,63,-0.23529
+butyrospermum parkii butter,trash,55,-0.23588
+glyceryl stearate,meh,168,-0.23636
+camellia sinensis leaf extract,overhyp,38,-0.23807
+limonene,shame,126,-0.23874
+potassium sorbate,refund,56,-0.23937
+parfum,broke,541,-0.24109
+linalool,shame,120,-0.24178
+citronellol,garbag,33,-0.24179
+potassium sorbate,garbag,85,-0.24237
+cetyl alcohol,trash,44,-0.24286
+glycerin,atroci,44,-0.24293
+disodium edta,useless,116,-0.24336
+sodium hyaluronate,garbag,99,-0.24502
+caprylyl glycol,unimpress,69,-0.24652
+sodium benzoate,bummer,177,-0.24726
+sodium benzoate,nope,209,-0.24774
+ethylhexylglycerin,disgust,177,-0.24912
+water,useless,468,-0.24914
+citric acid,shame,188,-0.2494
+citronellol,sadli,255,-0.24988
+water,letdown,35,-0.25114
+disodium edta,dud,31,-0.25134
+sodium benzoate,batch,146,-0.25143
+propanediol,refund,68,-0.25254
+helianthus annuus seed oil,culprit,40,-0.25713
+stearic acid,meh,113,-0.25744
+glycerin,gag,133,-0.25815
+camellia sinensis leaf extract,unus,35,-0.25825
+sodium benzoate,dud,45,-0.26298
+citric acid,batch,163,-0.26507
+sodium benzoate,trash,131,-0.26641
+caprylyl glycol,overhyp,80,-0.26641
+coumarin,return,77,-0.26677
+tocopheryl acetate,broke,1791,-0.26783
+linalool,mediocr,72,-0.26942
+benzyl benzoate,sadli,74,-0.27012
+butylene glycol,overr,64,-0.27053
+panthenol,broke,1021,-0.27066
+butylene glycol,culprit,126,-0.271
+sodium hydroxide,disgust,155,-0.27175
+phenoxyethanol,overhyp,127,-0.27185
+parfum,bummer,41,-0.27433
+potassium sorbate,overr,45,-0.27477
+glycerin,disgust,402,-0.27511
+butyrospermum parkii butter,return,1294,-0.27646
+squalane,overr,35,-0.27651
+parfum/fragrance,nope,37,-0.27866
+glyceryl stearate,culprit,55,-0.2799
+pentylene glycol,batch,103,-0.28049
+limonene,nope,153,-0.28227
+pentylene glycol,trash,93,-0.2864
+potassium sorbate,bummer,162,-0.2878
+propanediol,disgust,190,-0.28896
+potassium sorbate,disgust,155,-0.28942
+helianthus annuus seed oil,useless,69,-0.28959
+glyceryl stearate,nope,119,-0.28995
+bht,disgust,44,-0.29074
+disodium edta,trash,88,-0.2911
+sodium hyaluronate,refund,63,-0.29207
+water,unaccept,44,-0.29296
+water,disgust,454,-0.29508
+sodium benzoate,disgust,164,-0.29521
+dimethicone,nauseat,30,-0.29523
+butylene glycol,nauseat,52,-0.29523
+citric acid,overhyp,78,-0.2962
+xanthan gum,disgust,170,-0.2999
+sodium hydroxide,culprit,86,-0.30044
+butylene glycol,unus,86,-0.30102
+sodium hydroxide,refund,53,-0.30114
+phenoxyethanol,nauseat,70,-0.30118
+linalool,unus,46,-0.30426
+disodium edta,culprit,63,-0.30501
+citronellol,bummer,62,-0.30787
+limonene,overr,35,-0.30912
+citric acid,bummer,191,-0.30998
+citronellol,nope,73,-0.31247
+water,atroci,48,-0.31286
+caprylyl glycol,useless,183,-0.31422
+citronellol,shame,58,-0.32067
+geraniol,return,1214,-0.3213
+dimethicone,disgust,124,-0.3217
+chlorphenesin,disgust,70,-0.32172
+bht,useless,43,-0.32179
+citral,batch,59,-0.32267
+butyrospermum parkii butter,bummer,69,-0.32375
+fragrance,disgust,60,-0.32527
+disodium edta,shame,108,-0.32726
+dimethicone,refund,43,-0.33082
+tocopheryl acetate,useless,127,-0.33277
+propanediol,useless,184,-0.33314
+lecithin,disgust,66,-0.3352
+lecithin,batch,57,-0.3352
+disodium edta,disgust,109,-0.33528
+sodium hydroxide,useless,148,-0.3363
+limonene,dud,32,-0.3394
+sodium benzoate,gag,52,-0.33959
+tocopheryl acetate,trash,99,-0.34128
+xanthan gum,gag,54,-0.34168
+dimethicone,meh,205,-0.34266
+sodium hydroxide,nauseat,35,-0.34481
+dimethicone,overr,35,-0.34769
+linalool,gag,37,-0.3478
+water,gag,143,-0.34903
+caprylyl glycol,trash,140,-0.34982
+dimethicone,batch,105,-0.35015
+alcohol denat,sadli,185,-0.35161
+glyceryl stearate,overhyp,39,-0.35332
+caprylyl glycol,batch,154,-0.35375
+"1,2-hexanediol",return,1871,-0.35439
+potassium sorbate,trash,116,-0.35463
+tocopherol,useless,214,-0.35552
+camellia sinensis leaf extract,garbag,44,-0.35649
+linalool,trash,88,-0.35762
+dimethicone,overhyp,51,-0.35977
+helianthus annuus seed oil,nope,81,-0.36271
+butylene glycol,dud,56,-0.36417
+caprylyl glycol,disgust,177,-0.36443
+caprylyl glycol,nauseat,42,-0.36594
+butylene glycol,overhyp,88,-0.36632
+cetearyl alcohol,overhyp,40,-0.36763
+alpha-isomethyl ionone,return,129,-0.36946
+cetearyl alcohol,refund,33,-0.37006
+benzyl alcohol,return,730,-0.37013
+linalool,overr,32,-0.37106
+silica,trash,55,-0.37179
+phenoxyethanol,atroci,30,-0.37354
+"1,2-hexanediol",unimpress,35,-0.3738
+citric acid,disgust,175,-0.37409
+sodium hydroxide,trash,113,-0.37476
+squalane,overhyp,48,-0.37604
+sodium chloride,useless,55,-0.37619
+silica,disgust,70,-0.3768
+alcohol denat,bummer,46,-0.37727
+benzyl alcohol,trash,30,-0.37815
+dimethicone,useless,119,-0.37896
+"1,2-hexanediol",trash,76,-0.37921
+ethylhexylglycerin,rancid,77,-0.38061
+cetyl alcohol,useless,51,-0.38068
+tocopheryl acetate,dud,33,-0.38125
+silica,broke,938,-0.38344
+dimethicone,garbag,63,-0.38483
+geraniol,bummer,64,-0.38505
+xanthan gum,garbag,85,-0.38612
+tocopheryl acetate,garbag,65,-0.38742
+"1,2-hexanediol",nope,119,-0.38759
+benzyl alcohol,disgust,38,-0.39004
+propylene glycol,sadli,93,-0.39407
+benzyl alcohol,broke,510,-0.39442
+ethylhexylglycerin,nauseat,38,-0.39502
+pentylene glycol,gag,36,-0.39584
+sodium hyaluronate,disgust,168,-0.39584
+sodium hyaluronate,rancid,80,-0.3969
+disodium edta,meh,175,-0.39849
+stearic acid,useless,61,-0.39852
+silica,culprit,39,-0.39951
+caprylic/capric triglyceride,overhyp,55,-0.40065
+butylene glycol,garbag,108,-0.40078
+butylene glycol,refund,71,-0.40089
+alcohol,meh,69,-0.40203
+camellia sinensis leaf extract,useless,80,-0.40566
+chlorphenesin,batch,57,-0.40661
+panthenol,trash,54,-0.4078
+disodium edta,garbag,55,-0.40832
+pentylene glycol,overhyp,46,-0.41122
+butylene glycol,disgust,202,-0.41124
+butyrospermum parkii butter,garbag,33,-0.41199
+carbomer,rancid,47,-0.41208
+butylene glycol,trash,158,-0.41274
+potassium sorbate,useless,142,-0.41368
+limonene,gag,37,-0.41514
+citral,nope,79,-0.41537
+geraniol,trash,47,-0.41542
+geraniol,shame,59,-0.41899
+carbomer,useless,98,-0.41917
+carbomer,garbag,52,-0.42178
+tocopheryl acetate,batch,103,-0.42557
+carbomer,refund,34,-0.42973
+squalane,garbag,58,-0.43295
+linalool,overhyp,45,-0.43443
+potassium sorbate,shame,138,-0.4357
+limonene,unus,44,-0.43573
+linalool,useless,106,-0.43995
+limonene,trash,87,-0.44145
+panthenol,nope,83,-0.44291
+pentylene glycol,unus,42,-0.44401
+citronellol,disgust,54,-0.44508
+glyceryl stearate,garbag,46,-0.44509
+camellia sinensis leaf extract,trash,61,-0.44603
+"1,2-hexanediol",batch,80,-0.44664
+linalool,garbag,56,-0.44885
+sodium benzoate,useless,147,-0.45097
+carbomer,trash,75,-0.45425
+geraniol,garbag,31,-0.45496
+glyceryl stearate,refund,30,-0.45673
+fragrance,culprit,31,-0.4568
+titanium dioxide,broke,657,-0.46175
+limonene,garbag,58,-0.46556
+citric acid,useless,164,-0.46563
+limonene,useless,109,-0.46702
+panthenol,useless,66,-0.46911
+phenoxyethanol,rancid,125,-0.46912
+chlorphenesin,useless,63,-0.47161
+butylene glycol,batch,167,-0.47424
+pentylene glycol,useless,104,-0.47593
+aloe barbadensis leaf juice,shame,51,-0.48052
+caprylic/capric triglyceride,refund,43,-0.48064
+phenoxyethanol,gag,85,-0.48212
+linalool,disgust,103,-0.48348
+geraniol,useless,57,-0.48793
+pentylene glycol,disgust,103,-0.49199
+lecithin,useless,59,-0.49483
+geraniol,batch,49,-0.49673
+linalool,batch,88,-0.49905
+sodium hydroxide,rancid,63,-0.50126
+tocopheryl acetate,disgust,113,-0.50339
+alcohol,bummer,40,-0.50448
+alcohol,trash,30,-0.50448
+alcohol,batch,33,-0.50841
+citral,trash,47,-0.5093
+dimethicone,trash,85,-0.51357
+alcohol denat,useless,40,-0.51468
+linalool,rancid,48,-0.51569
+linalool,refund,35,-0.52189
+fragrance,useless,52,-0.52961
+pentylene glycol,refund,35,-0.5304
+citral,useless,59,-0.53206
+water,crisco,35,-0.53291
+citral,disgust,59,-0.53418
+glycerin,rancid,160,-0.5349
+"1,2-hexanediol",useless,87,-0.53501
+tocopherol,refund,66,-0.5359
+disodium edta,bummer,99,-0.53621
+disodium edta,refund,33,-0.54026
+potassium sorbate,overhyp,55,-0.54048
+potassium sorbate,rancid,62,-0.54201
+"1,2-hexanediol",garbag,46,-0.54273
+carbomer,disgust,90,-0.54415
+citral,garbag,31,-0.54884
+butyrospermum parkii butter,broke,761,-0.54922
+"1,2-hexanediol",unus,34,-0.55044
+xanthan gum,useless,142,-0.55743
+butyrospermum parkii butter,useless,56,-0.5607
+squalane,useless,99,-0.57324
+sodium chloride,disgust,48,-0.57471
+sodium hydroxide,overhyp,53,-0.57625
+carbomer,batch,76,-0.57657
+alcohol denat,trash,30,-0.5789
+ethylhexylglycerin,gag,46,-0.58044
+citronellol,useless,49,-0.58314
+limonene,refund,35,-0.58923
+mica,broke,569,-0.59038
+alcohol denat,disgust,38,-0.5908
+fragrance,batch,43,-0.5944
+cetyl alcohol,disgust,44,-0.59579
+butylene glycol,gag,58,-0.59874
+propanediol,gag,50,-0.60223
+caprylyl glycol,refund,52,-0.61279
+limonene,batch,85,-0.61643
+sodium hydroxide,overr,35,-0.61967
+alcohol denat,meh,62,-0.63077
+panthenol,batch,51,-0.63169
+caprylyl glycol,gag,48,-0.63435
+limonene,overhyp,41,-0.63607
+limonene,disgust,97,-0.63741
+xanthan gum,rancid,64,-0.63996
+water,rancid,170,-0.6429
+cetearyl alcohol,useless,78,-0.64574
+disodium edta,overhyp,37,-0.65031
+geraniol,disgust,51,-0.65052
+citric acid,overr,41,-0.66883
+tocopheryl acetate,rancid,48,-0.66928
+alcohol,useless,34,-0.67473
+limonene,rancid,45,-0.67614
+disodium edta,batch,74,-0.6825
+silica,garbag,30,-0.68541
+tocopheryl acetate,culprit,56,-0.69504
+dimethicone,gag,31,-0.70897
+glyceryl stearate,rancid,34,-0.72563
+glyceryl stearate,useless,71,-0.73056
+caprylyl glycol,rancid,65,-0.74034
+pentylene glycol,rancid,41,-0.75161
+citric acid,rancid,62,-0.80177
+tocopheryl acetate,gag,30,-0.80395
+bht,broke,413,-0.81098
+iron oxides,broke,239,-0.82629
+tocopheryl acetate,overhyp,38,-0.83194
+sodium benzoate,rancid,53,-0.85551
+"1,2-hexanediol",disgust,67,-0.91398
+propanediol,rancid,58,-0.9315
+coumarin,broke,34,-0.95298
+panthenol,disgust,45,-1.02377
+disodium edta,rancid,32,-1.03413
+dimethicone,rancid,36,-1.03664
+alpha-isomethyl ionone,broke,57,-1.05469
+butylene glycol,rancid,61,-1.06938
+synthetic fluorphlogopite,broke,47,-1.59563
