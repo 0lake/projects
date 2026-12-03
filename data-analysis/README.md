@@ -25,17 +25,17 @@
   <tr>
     <td width="46%">
       <a href="./sephora-reviews-text-mining">
-        <img src="sephora-reviews-text-mining/assets/banner.svg?v=1" alt="Ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
+        <img src="sephora-reviews-text-mining/assets/banner.svg?v=2" alt="Ингредиенты косметики и жалобы в отзывах Sephora" width="100%">
       </a>
     </td>
     <td>
       <h3><a href="./sephora-reviews-text-mining">Ингредиенты косметики и жалобы на кожу</a></h3>
-      <p>Текст-майнинг 850 тысяч отзывов Sephora на R: log-odds, словарь жалоб, тепловые карты, коллокации. Плюс перепроверка выводов на Python: сравнение на уровне продуктов, Манн-Уитни, поправка на множественные сравнения. Командный проект.</p>
+      <p>Текст-майнинг 850 тысяч отзывов Sephora на Python: log-ratio, словарь реакции кожи, сравнение продуктов по ингредиентам (Манн-Уитни, поправка Бенджамини-Хохберга), PMI. Переписан с R с исправлением методики. Командный проект.</p>
       <p>
-        <img src="https://img.shields.io/badge/R-276DC3?style=flat-square&logo=r&logoColor=white" alt="R">
-        <img src="https://img.shields.io/badge/tidytext-6E4FB3?style=flat-square" alt="tidytext">
-        <img src="https://img.shields.io/badge/quanteda-B9A4FF?style=flat-square" alt="quanteda">
         <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+        <img src="https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white" alt="pandas">
+        <img src="https://img.shields.io/badge/NLP-6E4FB3?style=flat-square" alt="NLP">
+        <img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="pytest">
       </p>
     </td>
   </tr>

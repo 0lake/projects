@@ -1,8 +1,6 @@
 # Данные
 
-Данные в репозиторий не входят: сырые файлы около 600 МБ, промежуточные таблицы около 2 ГБ.
-
-## Сырые данные
+Данные в репозиторий не входят: сырые файлы весят около 600 МБ.
 
 1. Скачайте датасет [Sephora Products and Skincare Reviews](https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews).
 2. Положите файлы в `data/raw/`:
@@ -17,15 +15,6 @@ data/raw/
 └── reviews_1250-end.csv
 ```
 
-## Промежуточные таблицы
+3. Запустите `python -m sephora_reviews prepare`. Очищенные отзывы сохранятся частями в `data/processed/`, туда же пишется кэш анализа.
 
-Блокноты 01 и 02 сохраняют `reviews_clean_v3.csv`, `product_clean_v3.csv`, `data_full_v3.csv`, `reviews_with_se_flags_v3.csv` и `lexicon.csv`. Для перепроверки нужны три из них:
-
-```
-data/processed/
-├── reviews_with_se_flags_v3.csv
-├── product_clean_v3.csv
-└── lexicon.csv
-```
-
-Небольшие итоговые таблицы обоих этапов уже лежат в `results/`, поэтому графики и тесты работают без скачивания данных.
+Итоговые таблицы уже лежат в `results/`, поэтому графики и тесты работают без скачивания данных.
