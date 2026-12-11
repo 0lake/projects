@@ -291,7 +291,7 @@ flat-collection-manager/
 │       ├── io/            консоль и файл скрипта
 │       └── net/           NioServerConnection
 ├── scripts/demo.txt       демонстрационный скрипт
-├── docs/                  protocol.md, схемы (er.svg, model.svg) и их исходник er.mmd
+├── docs/                  protocol.md, схемы (er.svg, model.svg из tools/diagrams) и Mermaid-исходник er.mmd
 ├── docker-compose.yml     PostgreSQL для запуска
 └── build.gradle, settings.gradle, gradlew
 ```

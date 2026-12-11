@@ -40,7 +40,7 @@
 
 <p align="center"><img src="docs/er.svg" alt="Даталогическая модель: 10 таблиц, ключи и ограничения" width="100%"></p>
 
-Диаграммы нарисованы по Mermaid-исходникам [`docs/infological.mmd`](docs/infological.mmd) и [`docs/datalogical.mmd`](docs/datalogical.mmd); готовые картинки лежат рядом: [`infological.svg`](docs/infological.svg) и [`er.svg`](docs/er.svg).
+Картинки [`infological.svg`](docs/infological.svg) и [`er.svg`](docs/er.svg) генерируются скриптом из [`tools/diagrams`](../../tools/diagrams); текстовые исходники в Mermaid лежат рядом: [`infological.mmd`](docs/infological.mmd) и [`datalogical.mmd`](docs/datalogical.mmd).
 
 ## Ограничения целостности
 

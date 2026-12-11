@@ -31,6 +31,7 @@
 ## Метод
 
 ```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#a61e1e", "primaryColor": "#fbecec", "primaryBorderColor": "#a61e1e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fbecec", "tertiaryBorderColor": "#a61e1e"}}}%%
 flowchart LR
     A[CSV: игры, персонажи, сцены] --> B[Очистка и сопоставление имён]
     B --> C[Совместные появления в сценах]
@@ -41,6 +42,10 @@ flowchart LR
     E --> H[Интерпретация по трём эпохам]
     F --> H
     G --> H
+    classDef stage fill:#fbecec,stroke:#a61e1e,stroke-width:1.5px,color:#1d1d1f
+    classDef io fill:#4a0d0d,stroke:#4a0d0d,stroke-width:1.5px,color:#ffffff,font-weight:600
+    class B,C,D,E,F,G stage
+    class A,H io
 ```
 
 - **Сеть:** вершина это персонаж, ребро означает совместное появление в сцене, вес ребра равен числу общих сцен.
@@ -90,7 +95,8 @@ flowchart LR
 resident-evil-network/
 ├── analysis/
 │   ├── 01_build_network.R        # очистка данных, построение сети, снимки
-│   └── 02_analyze_evolution.R    # метрики, сообщества, визуализации
+│   ├── 02_analyze_evolution.R    # метрики, сообщества, визуализации
+│   └── 03_figures.py             # графики betweenness и корреляций для README
 ├── data/                         # CSV с Kaggle (не в репозитории)
 ├── report/                       # полный HTML-отчёт
 └── assets/                       # баннер и графики
@@ -100,7 +106,7 @@ resident-evil-network/
 
 1. Скачайте CSV по инструкции в [data/README.md](./data/README.md).
 2. Установите пакеты: `install.packages(c("dplyr","tidyr","igraph","ggplot2","knitr","kableExtra","reshape2","RColorBrewer","scales","visNetwork"))`.
-3. Запустите по порядку из корня проекта: `Rscript analysis/01_build_network.R`, затем `Rscript analysis/02_analyze_evolution.R`.
+3. Запустите по порядку из корня проекта: `Rscript analysis/01_build_network.R`, затем `Rscript analysis/02_analyze_evolution.R`. Графики для README: `python analysis/03_figures.py` (нужны pandas и matplotlib).
 
 Скрипты выделены из исходного R Markdown отчёта. Блок `library()` восстановлен по используемым функциям.
 
