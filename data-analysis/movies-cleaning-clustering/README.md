@@ -19,6 +19,7 @@
 ## Пайплайн
 
 ```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#6366f1", "primaryColor": "#eef0ff", "primaryBorderColor": "#6366f1", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#eef0ff", "tertiaryBorderColor": "#6366f1"}}}%%
 flowchart LR
     A[data.csv<br/>10 000 x 13] --> B[R: пропуски,<br/>дубликаты, типы]
     B --> C[Импутация медианой,<br/>выбросы по 1.5 IQR]
@@ -27,6 +28,10 @@ flowchart LR
     E --> F[5 алгоритмов, k = 4]
     F --> G[Silhouette, Davies-Bouldin,<br/>Calinski-Harabasz, ARI]
     F --> H[PCA-проекции и профили]
+    classDef stage fill:#eef0ff,stroke:#6366f1,stroke-width:1.5px,color:#1d1d1f
+    classDef io fill:#312e81,stroke:#312e81,stroke-width:1.5px,color:#ffffff,font-weight:600
+    class B,C,D,E,F stage
+    class A,G,H io
 ```
 
 ## Очистка (R)

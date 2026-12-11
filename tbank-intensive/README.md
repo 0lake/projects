@@ -26,12 +26,17 @@
 ## Как шла работа
 
 ```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#c9a300", "primaryColor": "#fff8cc", "primaryBorderColor": "#c9a300", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fff8cc", "tertiaryBorderColor": "#c9a300"}}}%%
 flowchart LR
     A["Анализ данных<br/>R"] --> B["CustDev<br/>4 интервью"]
     B --> C["Стейкхолдеры<br/>и требования"]
     C --> D["User story<br/>и use case"]
     D --> E["OpenAPI<br/>контракт"]
     E --> F["Метрики<br/>и A/B-тест"]
+    classDef stage fill:#fff8cc,stroke:#c9a300,stroke-width:1.5px,color:#1d1d1f
+    classDef io fill:#333333,stroke:#333333,stroke-width:1.5px,color:#ffffff,font-weight:600
+    class B,C,D,E stage
+    class A,F io
 ```
 
 ## Что показали данные

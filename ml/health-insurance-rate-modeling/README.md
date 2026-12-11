@@ -18,6 +18,7 @@
 Признаки: `StateCode`, `IssuerId`, `RatingAreaId`, `Tobacco`, `BusinessYear`, возраст (числом) и флаг `Family Option`.
 
 ```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#0f766e", "primaryColor": "#e6f6f4", "primaryBorderColor": "#0f766e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#e6f6f4", "tertiaryBorderColor": "#0f766e"}}}%%
 flowchart LR
     A[Rate.csv] --> B[Очистка<br/>дубли, IQR, разбор Age]
     B --> C[Разбиение по PlanId]
@@ -28,6 +29,10 @@ flowchart LR
     E --> G[Регрессоры]
     F --> H[accuracy, macro F1]
     G --> I[MAE, RMSE, R2]
+    classDef stage fill:#e6f6f4,stroke:#0f766e,stroke-width:1.5px,color:#1d1d1f
+    classDef io fill:#0b4a45,stroke:#0b4a45,stroke-width:1.5px,color:#ffffff,font-weight:600
+    class B,C,D,E,F,G stage
+    class A,H,I io
 ```
 
 ## Что было не так в исходной работе

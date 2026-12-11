@@ -50,6 +50,7 @@
 ## Как устроен анализ
 
 ```mermaid
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#c2255c", "primaryColor": "#fdeef4", "primaryBorderColor": "#c2255c", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fdeef4", "tertiaryBorderColor": "#c2255c"}}}%%
 flowchart LR
     A[Отзывы + составы] --> B[Очистка, разбор составов]
     B --> C[Токены, стоп-слова, стемминг Porter]
@@ -59,6 +60,10 @@ flowchart LR
     F --> G[Доля жалоб по продуктам]
     G --> H[Манн-Уитни и Бенджамини-Хохберг по 285 ингредиентам]
     D --> I[PMI: ингредиент в составе и слово в отзыве]
+    classDef stage fill:#fdeef4,stroke:#c2255c,stroke-width:1.5px,color:#1d1d1f
+    classDef io fill:#111111,stroke:#111111,stroke-width:1.5px,color:#ffffff,font-weight:600
+    class B,C,D,E,F,G stage
+    class A,H,I io
 ```
 
 | Модуль | Что делает |
