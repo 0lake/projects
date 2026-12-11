@@ -30,7 +30,7 @@ HIGHLIGHT = {"Chris Redfield": RED, "Leon Scott Kennedy": AMBER, "Claire Redfiel
 
 def style() -> None:
     plt.rcParams.update({
-        "font.family": ["Inter"], "font.size": 11, "figure.facecolor": BG, "axes.facecolor": PANEL,
+        "font.family": ["Onest", "DejaVu Sans"], "font.size": 11, "figure.facecolor": BG, "axes.facecolor": PANEL,
         "axes.edgecolor": PANEL, "axes.labelcolor": MUTED, "text.color": INK, "xtick.color": MUTED,
         "ytick.color": MUTED, "xtick.major.size": 0, "ytick.major.size": 0, "axes.grid": True,
         "grid.color": GRID, "grid.linewidth": 0.7, "axes.titleweight": "bold", "axes.titlelocation": "left",

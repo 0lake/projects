@@ -49,7 +49,7 @@
 Три модуля. `common` ничего не знает про сеть и базу: только модель и протокол. `server` и `client` зависят от него и друг от друга не зависят.
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 50}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "15px", "lineColor": "#6b7f99", "primaryTextColor": "#0f1b2d"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 50}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "15px", "lineColor": "#6b7f99", "primaryTextColor": "#0f1b2d"}}}%%
 flowchart TB
     classDef mod fill:#e8f1fb,stroke:#2f5d8a,stroke-width:2px,color:#0f1b2d
     classDef db fill:#fde8f1,stroke:#a3125a,stroke-width:2px,color:#2a0a22
@@ -96,7 +96,7 @@ flowchart TB
 ## Как обрабатывается запрос
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "actorBkg": "#e8f1fb", "actorBorder": "#2f5d8a", "signalColor": "#2f5d8a", "noteBkgColor": "#fff4d6", "noteBorderColor": "#b8860b"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "actorBkg": "#e8f1fb", "actorBorder": "#2f5d8a", "signalColor": "#2f5d8a", "noteBkgColor": "#fff4d6", "noteBorderColor": "#b8860b"}}}%%
 sequenceDiagram
     autonumber
     participant U as Пользователь

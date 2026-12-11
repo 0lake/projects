@@ -40,7 +40,7 @@ def er() -> None:
         x = flats.x + flats.w + 14
         cv.add(f'<path d="M{x} {y0 + 2}h6v{y1 - y0 - 4}h-6" stroke="{T.head2}" stroke-width="1.6" fill="none" '
                f'stroke-linecap="round"/>')
-        cv.text(x + 14, (y0 + y1) / 2 + 4.5, name, 12, 500, T.head2, "JetBrains Mono")
+        cv.text(x + 14, (y0 + y1) / 2 + 4.5, name, 12, 500, T.head2, "Martian Mono")
     cv.width = flats.x + flats.w + 140
     cv.height = flats.y + flats.h + 90
     legend(cv, 64, cv.height - 34, T, BG)
@@ -68,10 +68,10 @@ def assoc(cv: Canvas, a: Table, acol, b: Table, bcol, color: str, mid=None, star
     uml_end(cv, pb, sb, "arrow", color)
     if label:
         lx = (pts[0][0] + pts[1][0]) / 2 if len(pts) == 2 else (pts[0][0] + pts[1][0]) / 2
-        lw = text_width(label, 10.5, "JetBrains Mono") + 14
+        lw = text_width(label, 10.5, "Martian Mono") + 14
         cv.add(f'<rect x="{lx - lw / 2:.1f}" y="{pts[0][1] - 22:.1f}" width="{lw:.1f}" height="17" rx="8.5" '
                f'fill="{BG}" stroke="{color}" stroke-opacity=".35"/>')
-        cv.text(lx, pts[0][1] - 10, label, 10.5, 500, color, "JetBrains Mono", anchor="middle")
+        cv.text(lx, pts[0][1] - 10, label, 10.5, 500, color, "Martian Mono", anchor="middle")
 
 
 def model() -> None:
@@ -123,11 +123,11 @@ def model() -> None:
     cv.add(f'<path d="M{ax - 5} {draft.y + draft.h + 9}L{ax} {draft.y + draft.h}L{ax + 5} {draft.y + draft.h + 9}" '
            f'stroke="{c}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
     lab = "toDraft() · withDraft()"
-    lw = text_width(lab, 10.5, "JetBrains Mono") + 14
+    lw = text_width(lab, 10.5, "Martian Mono") + 14
     ly = (flat.y + draft.y + draft.h) / 2
     cv.add(f'<rect x="{ax + 12}" y="{ly - 9}" width="{lw:.1f}" height="18" rx="9" fill="{BG}" stroke="{c}" '
            f'stroke-opacity=".35"/>')
-    cv.text(ax + 12 + lw / 2, ly + 4, lab, 10.5, 500, c, "JetBrains Mono", anchor="middle")
+    cv.text(ax + 12 + lw / 2, ly + 4, lab, 10.5, 500, c, "Martian Mono", anchor="middle")
     nodes = [cmd, status, req, resp, draft, flat, coords, house, view]
     for n in nodes:
         n.draw(cv)
@@ -136,7 +136,7 @@ def model() -> None:
     # легенда
     y, x = cv.height - 34, 64
     for th, lab in ((T_PROTO, "протокол"), (T, "предметная область"), (T_ENUM, "перечисление")):
-        cv.add(f'<rect x="{x}" y="{y - 13}" width="26" height="16" rx="4" fill="{th.head2}"/>')
+        cv.add(f'<rect x="{x}" y="{y - 13}" width="26" height="16" rx="4" fill="{th.head}"/>')
         cv.text(x + 34, y, lab, 11.5, 500, T.muted)
         x += 34 + text_width(lab, 11.5, weight=500) + 26
     cv.add(f'<path d="M{x} {y - 4.5}h40" stroke="{c}" stroke-width="1.7"/>')

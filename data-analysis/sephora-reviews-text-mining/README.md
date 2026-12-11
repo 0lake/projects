@@ -50,7 +50,7 @@
 ## Как устроен анализ
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#c2255c", "primaryColor": "#fdeef4", "primaryBorderColor": "#c2255c", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fdeef4", "tertiaryBorderColor": "#c2255c"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#c2255c", "primaryColor": "#fdeef4", "primaryBorderColor": "#c2255c", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fdeef4", "tertiaryBorderColor": "#c2255c"}}}%%
 flowchart LR
     A[Отзывы + составы] --> B[Очистка, разбор составов]
     B --> C[Токены, стоп-слова, стемминг Porter]

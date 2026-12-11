@@ -14,7 +14,7 @@ FEATURE_RU = {"Movie.Rating": "Рейтинг", "Votes": "Голоса", "MetaSc
 
 def _style() -> None:
     plt.rcParams.update({
-        "font.family": ["Inter"], "font.size": 11, "axes.titlesize": 12.5,
+        "font.family": ["Onest", "DejaVu Sans"], "font.size": 11, "axes.titlesize": 12.5,
         "axes.titleweight": "semibold", "axes.titlelocation": "left", "axes.titlepad": 10,
         "axes.edgecolor": GRID, "axes.labelcolor": MUTED, "axes.labelsize": 10.5, "axes.grid": True,
         "grid.color": GRID, "grid.linewidth": 0.8, "xtick.color": MUTED, "ytick.color": MUTED,
