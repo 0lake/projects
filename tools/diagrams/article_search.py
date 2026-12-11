@@ -106,8 +106,7 @@ def info() -> None:
         d.draw(cv)
     cv.height = sq.y + sq.h + 80
     y = cv.height - 32
-    cv.add(f'<rect x="64" y="{y - 13}" width="26" height="16" rx="4" fill="url(#gl)"/>'
-           f'<linearGradient id="gl"><stop offset="0" stop-color="{T.head}"/><stop offset="1" stop-color="{T.head2}"/></linearGradient>')
+    cv.add(f'<rect x="64" y="{y - 13}" width="26" height="16" rx="4" fill="{T.head}"/>')
     cv.text(98, y, "сущность", 11.5, 500, T.muted)
     cv.add(f'<path d="M190 {y - 13}l15 8l-15 8l-15 -8z" fill="#fff4d6" stroke="#d39b2a" stroke-width="1.4"/>')
     cv.text(212, y, "связь (под названием её атрибуты)", 11.5, 500, T.muted)

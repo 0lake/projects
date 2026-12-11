@@ -22,7 +22,7 @@ ETL-пайплайн на Apache Spark. Плоские CSV с продажами
 ## Архитектура
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#d9480f", "primaryColor": "#fff1e6", "primaryBorderColor": "#d9480f", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fff1e6", "tertiaryBorderColor": "#d9480f"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#d9480f", "primaryColor": "#fff1e6", "primaryBorderColor": "#d9480f", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fff1e6", "tertiaryBorderColor": "#d9480f"}}}%%
 flowchart LR
     CSV[mock_data*.csv<br/>10 000 строк] -->|Spark| STG[(PostgreSQL<br/>mock_data)]
     STG -->|Spark: очистка, типы,<br/>дедупликация измерений| STAR[(PostgreSQL<br/>модель звезда)]
@@ -46,7 +46,7 @@ flowchart LR
 ## Модель данных
 
 ```mermaid
-%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#d9480f", "primaryColor": "#fff1e6", "primaryBorderColor": "#d9480f", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fff1e6", "tertiaryBorderColor": "#d9480f"}}}%%
+%%{init: {"theme": "base", "er": {"layoutDirection": "LR"}, "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#d9480f", "primaryColor": "#fff1e6", "primaryBorderColor": "#d9480f", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fff1e6", "tertiaryBorderColor": "#d9480f"}}}%%
 erDiagram
     fact_sales }o--|| dim_customer : customer_id
     fact_sales }o--|| dim_seller : seller_id

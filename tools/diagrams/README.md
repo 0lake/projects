@@ -12,10 +12,10 @@
 
 ## Запуск
 
-Шрифты Inter и JetBrains Mono встраиваются в SVG подмножеством, поэтому картинка выглядит одинаково на GitHub и локально.
+Шрифты Onest и Martian Mono встраиваются в SVG подмножеством, поэтому картинка выглядит одинаково на GitHub и локально.
 
 ```bash
-npm i --prefix /tmp/fonts @fontsource/inter @fontsource/jetbrains-mono
+npm i --prefix /tmp/fonts @fontsource/onest @fontsource/martian-mono
 pip install fonttools brotli
 cd tools/diagrams
 FONT_DIR=/tmp/fonts/node_modules python cave_schema.py

@@ -19,7 +19,7 @@
 ## Пайплайн
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#6366f1", "primaryColor": "#eef0ff", "primaryBorderColor": "#6366f1", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#eef0ff", "tertiaryBorderColor": "#6366f1"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#6366f1", "primaryColor": "#eef0ff", "primaryBorderColor": "#6366f1", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#eef0ff", "tertiaryBorderColor": "#6366f1"}}}%%
 flowchart LR
     A[data.csv<br/>10 000 x 13] --> B[R: пропуски,<br/>дубликаты, типы]
     B --> C[Импутация медианой,<br/>выбросы по 1.5 IQR]

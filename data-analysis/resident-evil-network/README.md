@@ -31,7 +31,7 @@
 ## Метод
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#a61e1e", "primaryColor": "#fbecec", "primaryBorderColor": "#a61e1e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fbecec", "tertiaryBorderColor": "#a61e1e"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#a61e1e", "primaryColor": "#fbecec", "primaryBorderColor": "#a61e1e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fbecec", "tertiaryBorderColor": "#a61e1e"}}}%%
 flowchart LR
     A[CSV: игры, персонажи, сцены] --> B[Очистка и сопоставление имён]
     B --> C[Совместные появления в сценах]

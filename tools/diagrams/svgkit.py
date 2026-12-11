@@ -1,10 +1,10 @@
 """Небольшой набор для рисования схем в SVG: карточки таблиц, ортогональные связи, нотация «воронья лапка».
 
-Шрифты Inter и JetBrains Mono (лицензия OFL) встраиваются в SVG подмножеством символов, поэтому
+Шрифты Onest и Martian Mono (лицензия OFL) встраиваются в SVG подмножеством символов, поэтому
 схема одинаково выглядит на GitHub, в браузере и при печати. Ширина текста считается по метрикам
 тех же шрифтов, поэтому подписи не вылезают за карточки.
 
-Шрифты берутся из пакетов @fontsource: `npm i @fontsource/inter @fontsource/jetbrains-mono`,
+Шрифты берутся из пакетов @fontsource: `npm i @fontsource/onest @fontsource/martian-mono`,
 путь к node_modules задаётся переменной FONT_DIR (по умолчанию ./node_modules).
 """
 from __future__ import annotations
@@ -21,31 +21,33 @@ from fontTools.ttLib import TTFont
 
 FONT_DIR = Path(os.environ.get("FONT_DIR", "node_modules")) / "@fontsource"
 FAMILIES = {
-    ("Inter", 400): "inter/files/inter-{s}-400-normal.woff2",
-    ("Inter", 500): "inter/files/inter-{s}-500-normal.woff2",
-    ("Inter", 600): "inter/files/inter-{s}-600-normal.woff2",
-    ("Inter", 700): "inter/files/inter-{s}-700-normal.woff2",
-    ("JetBrains Mono", 400): "jetbrains-mono/files/jetbrains-mono-{s}-400-normal.woff2",
-    ("JetBrains Mono", 500): "jetbrains-mono/files/jetbrains-mono-{s}-500-normal.woff2",
+    ("Onest", 400): "onest/files/onest-{s}-400-normal.woff2",
+    ("Onest", 500): "onest/files/onest-{s}-500-normal.woff2",
+    ("Onest", 600): "onest/files/onest-{s}-600-normal.woff2",
+    ("Onest", 700): "onest/files/onest-{s}-700-normal.woff2",
+    ("Martian Mono", 400): "martian-mono/files/martian-mono-{s}-400-normal.woff2",
+    ("Martian Mono", 500): "martian-mono/files/martian-mono-{s}-500-normal.woff2",
 }
 SUBSETS = {"latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+2260-2265",
-           "cyrillic": "U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"}
+           "cyrillic": "U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116",
+           "math": "U+2200-22FF"}
 _fonts: dict = {}
 
 
 def _font(family: str, weight: int, sub: str) -> TTFont:
     key = (family, weight, sub)
     if key not in _fonts:
-        _fonts[key] = TTFont(FONT_DIR / FAMILIES[(family, weight)].format(s=sub))
+        path = FONT_DIR / FAMILIES[(family, weight)].format(s=sub)
+        _fonts[key] = TTFont(path) if path.exists() else None
     return _fonts[key]
 
 
-def text_width(text: str, size: float, family: str = "Inter", weight: int = 400) -> float:
+def text_width(text: str, size: float, family: str = "Onest", weight: int = 400) -> float:
     w = 0.0
     for ch in text:
-        for sub in ("latin", "cyrillic"):
+        for sub in SUBSETS:
             f = _font(family, weight, sub)
-            g = f.getBestCmap().get(ord(ch))
+            g = f.getBestCmap().get(ord(ch)) if f else None
             if g:
                 w += f["hmtx"][g][0] / f["head"].unitsPerEm * size
                 break
@@ -65,9 +67,9 @@ class Canvas:
     def add(self, s: str) -> None:
         self.parts.append(s)
 
-    def text(self, x, y, s, size=13, weight=400, fill="#222", family="Inter", anchor="start", extra=""):
+    def text(self, x, y, s, size=13, weight=400, fill="#222", family="Onest", anchor="start", extra=""):
         self.used.setdefault((family, weight), set()).update(s)
-        fam = "'JetBrains Mono',monospace" if family == "JetBrains Mono" else "Inter,system-ui,sans-serif"
+        fam = "'Martian Mono',monospace" if family == "Martian Mono" else "Onest,system-ui,sans-serif"
         self.add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="{fam}" font-size="{size}" font-weight="{weight}" '
                  f'fill="{fill}" text-anchor="{anchor}" {extra}>{escape(s)}</text>')
 
@@ -76,6 +78,8 @@ class Canvas:
         for (family, weight), chars in self.used.items():
             for sub, rng in SUBSETS.items():
                 src = FONT_DIR / FAMILIES[(family, weight)].format(s=sub)
+                if _font(family, weight, sub) is None:
+                    continue
                 cmap = _font(family, weight, sub).getBestCmap()
                 need = [c for c in chars if ord(c) in cmap]
                 if not need:
@@ -102,7 +106,7 @@ class Canvas:
             head += f"<title>{escape(title)}</title>"
         defs = ('<defs><style>' + self._font_css() + '</style>'
                 '<filter id="sh" x="-10%" y="-10%" width="120%" height="130%">'
-                '<feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1b1030" flood-opacity=".12"/></filter>'
+                '<feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#1b1030" flood-opacity=".10"/></filter>'
                 '</defs>')
         bg = f'<rect width="100%" height="100%" rx="18" fill="{self.bg}"/>'
         return head + defs + bg + "".join(self.parts) + "</svg>"
@@ -145,7 +149,7 @@ class Table:
         self.name, self.cols, self.x, self.y, self.t = name, cols, x, y, theme
         self.kind, self.stereotype = kind, stereotype
         name_w = max([text_width(c.name, 13, weight=600 if "PK" in c.key else 400) for c in cols] + [0])
-        type_w = max([text_width(c.type, 11.5, "JetBrains Mono") for c in cols] + [0])
+        type_w = max([text_width(c.type, 11.5, "Martian Mono") for c in cols] + [0])
         note_w = max([text_width(c.note, 10.5, weight=500) + 14 for c in cols if c.note] + [0])
         self.badge_w = 34 if kind == "table" else 0
         self.cx_type = PAD + self.badge_w + name_w + 18
@@ -169,13 +173,10 @@ class Table:
 
     def draw(self, cv: Canvas) -> None:
         t, x, y, w, h = self.t, self.x, self.y, self.w, self.h
-        gid = f"g{abs(hash((self.name, x, y))) % 10**8}"
-        cv.add(f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t.head}"/>'
-               f'<stop offset="1" stop-color="{t.head2}"/></linearGradient>')
         cv.add(f'<g filter="url(#sh)"><rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" rx="12" fill="#fff" '
                f'stroke="{t.border}"/></g>')
         cv.add(f'<path d="M{x} {y + 12}a12 12 0 0 1 12 -12h{w - 24:.1f}a12 12 0 0 1 12 12v{HEAD - 12}h{-w:.1f}z" '
-               f'fill="url(#{gid})"/>')
+               f'fill="{t.head}"/>')
         ty = y + HEAD / 2 + 5
         if self.kind == "table":
             gx, gy = x + PAD, y + HEAD / 2 - 7
@@ -209,7 +210,7 @@ class Table:
             nx = x + PAD + self.badge_w
             cv.text(nx, cy, c.name, 13, 600 if "PK" in c.key else 400, t.ink)
             if c.type:
-                cv.text(x + self.cx_type, cy, c.type, 11.5, 400, t.muted, "JetBrains Mono")
+                cv.text(x + self.cx_type, cy, c.type, 11.5, 400, t.muted, "Martian Mono")
             if c.note:
                 nw = text_width(c.note, 10.5, weight=500) + 12
                 cv.add(f'<rect x="{x + self.cx_note:.1f}" y="{cy - 12.5}" width="{nw:.1f}" height="17" rx="8.5" '
@@ -336,7 +337,6 @@ def legend(cv: Canvas, x: float, y: float, theme: Theme, bg: str = "#fff", extra
 
 
 def header(cv: Canvas, x: float, y: float, title: str, subtitle: str, theme: Theme) -> None:
-    cv.add(f'<rect x="{x}" y="{y - 22}" width="30" height="5" rx="2.5" fill="{theme.head2}"/>')
     cv.text(x, y + 8, title, 21, 700, theme.ink)
     cv.text(x, y + 30, subtitle, 13, 400, theme.muted)
 

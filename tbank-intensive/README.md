@@ -26,7 +26,7 @@
 ## Как шла работа
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#c9a300", "primaryColor": "#fff8cc", "primaryBorderColor": "#c9a300", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fff8cc", "tertiaryBorderColor": "#c9a300"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#c9a300", "primaryColor": "#fff8cc", "primaryBorderColor": "#c9a300", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#fff8cc", "tertiaryBorderColor": "#c9a300"}}}%%
 flowchart LR
     A["Анализ данных<br/>R"] --> B["CustDev<br/>4 интервью"]
     B --> C["Стейкхолдеры<br/>и требования"]

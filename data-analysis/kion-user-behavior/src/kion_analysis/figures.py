@@ -26,9 +26,9 @@ AGE_RU = {"age_18_24": "18-24", "age_25_34": "25-34", "age_35_44": "35-44", "age
 
 def _style() -> None:
     for f in fm.findSystemFonts():
-        if "/inter/" in f.lower():
+        if "onest" in f.lower():
             fm.fontManager.addfont(f)
-    plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": MUTED,
+    plt.rcParams.update({"font.family": ["Onest", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": MUTED,
                          "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": "none",
                          "axes.facecolor": "none", "figure.facecolor": BG, "font.size": 12})
 
@@ -50,8 +50,6 @@ def _figure(title: str, subtitle: str, size=(12, 6.8)):
     bg.imshow(glow, extent=[0.012, 0.988, 0.02, 0.98], origin="lower", aspect="auto", zorder=1)
     bg.set_xlim(0, 1)
     bg.set_ylim(0, 1)
-    strip = np.linspace(0, 1, 100)[None, :]
-    bg.imshow(strip, extent=[0.045, 0.095, 0.902, 0.909], cmap=GRAD, aspect="auto", zorder=2)
     fig.text(0.045, 0.855, title, fontsize=21, fontweight="bold")
     fig.text(0.045, 0.815, subtitle, fontsize=12.5, color=MUTED)
     return fig

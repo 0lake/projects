@@ -18,7 +18,7 @@
 Признаки: `StateCode`, `IssuerId`, `RatingAreaId`, `Tobacco`, `BusinessYear`, возраст (числом) и флаг `Family Option`.
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#0f766e", "primaryColor": "#e6f6f4", "primaryBorderColor": "#0f766e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#e6f6f4", "tertiaryBorderColor": "#0f766e"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#0f766e", "primaryColor": "#e6f6f4", "primaryBorderColor": "#0f766e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#e6f6f4", "tertiaryBorderColor": "#0f766e"}}}%%
 flowchart LR
     A[Rate.csv] --> B[Очистка<br/>дубли, IQR, разбор Age]
     B --> C[Разбиение по PlanId]

@@ -19,7 +19,7 @@
 ## Как это работает
 
 ```mermaid
-%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Inter, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#2b8a3e", "primaryColor": "#ebf7ee", "primaryBorderColor": "#2b8a3e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#ebf7ee", "tertiaryBorderColor": "#2b8a3e"}}}%%
+%%{init: {"theme": "base", "flowchart": {"curve": "basis", "nodeSpacing": 36, "rankSpacing": 46, "padding": 14}, "themeVariables": {"fontFamily": "Onest, Segoe UI, sans-serif", "fontSize": "14px", "lineColor": "#2b8a3e", "primaryColor": "#ebf7ee", "primaryBorderColor": "#2b8a3e", "primaryTextColor": "#1d1d1f", "edgeLabelBackground": "#ffffff", "tertiaryColor": "#ebf7ee", "tertiaryBorderColor": "#2b8a3e"}}}%%
 flowchart LR
     A[Wikipedia<br/>HTML-страница] -->|requests + retry| B[BeautifulSoup:<br/>поиск таблицы]
     B --> C[Колонки по тексту заголовков]

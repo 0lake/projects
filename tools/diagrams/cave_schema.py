@@ -102,9 +102,9 @@ def info() -> None:
     cv.width = 1340
     cv.height = gal.y + gal.h + 80
     y = cv.height - 32
-    cv.add(f'<rect x="64" y="{y - 13}" width="26" height="16" rx="4" fill="{T.head2}"/>')
+    cv.add(f'<rect x="64" y="{y - 13}" width="26" height="16" rx="4" fill="{T.head}"/>')
     cv.text(98, y, "сущность", 11.5, 500, T.muted)
-    cv.add(f'<rect x="170" y="{y - 13}" width="26" height="16" rx="4" fill="#2f9e72"/>')
+    cv.add(f'<rect x="170" y="{y - 13}" width="26" height="16" rx="4" fill="#1f6b4f"/>')
     cv.text(204, y, "место", 11.5, 500, T.muted)
     cv.add(f'<path d="M270 {y - 13}l15 8l-15 8l-15 -8z" fill="#fff4d6" stroke="#d39b2a" stroke-width="1.4"/>')
     cv.text(292, y, "связь", 11.5, 500, T.muted)

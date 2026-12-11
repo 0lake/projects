@@ -18,9 +18,9 @@ YELLOW, GREY, WHITE, MUTED = "#FFDD2D", "#3b3b46", "#f5f5f7", "#9a9aa6"
 BG0, BG1 = "#06060a", "#101320"
 
 for f in fm.findSystemFonts():
-    if "/inter/" in f.lower():
+    if "onest" in f.lower():
         fm.fontManager.addfont(f)
-plt.rcParams["font.family"] = ["Inter", "DejaVu Sans"]
+plt.rcParams["font.family"] = ["Onest", "DejaVu Sans"]
 
 DATA = {
     "share": {"premium": 36, "others": 64},
@@ -50,7 +50,6 @@ def canvas(title, subtitle):
     bg.set_xlim(0, 1); bg.set_ylim(0, 1)
     bg.add_patch(FancyBboxPatch((0.012, 0.012), 0.976, 0.976, boxstyle="round,pad=0,rounding_size=0.035",
                                 fc="none", ec=(1, 1, 1, 0.10), lw=1.4, transform=bg.transAxes))
-    bg.add_patch(plt.Rectangle((0.07, 0.915), 0.045, 0.008, fc=YELLOW, ec="none"))
     bg.text(0.07, 0.875, title, color=WHITE, fontsize=25, fontweight="bold", va="center")
     bg.text(0.07, 0.832, subtitle, color=MUTED, fontsize=14.5, va="center")
     bg.text(0.07, 0.05, SOURCE, color=(1, 1, 1, 0.38), fontsize=10.5, va="center")

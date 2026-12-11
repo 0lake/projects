@@ -21,10 +21,10 @@ SKIN_RU = {"dry": "сухая", "combination": "комбинированная",
 
 def _style() -> None:
     for f in fm.findSystemFonts():
-        if "/inter/" in f.lower():
+        if "onest" in f.lower():
             fm.fontManager.addfont(f)
     plt.rcParams.update({
-        "font.family": ["Inter", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": MUTED,
+        "font.family": ["Onest", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": MUTED,
         "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": "none",
         "axes.facecolor": "none", "figure.facecolor": BG, "font.size": 12,
     })
@@ -36,7 +36,6 @@ def _figure(title: str, subtitle: str, size=(12, 6.6)):
     bg.axis("off")
     bg.add_patch(FancyBboxPatch((0.012, 0.02), 0.976, 0.96, boxstyle="round,pad=0,rounding_size=0.02",
                                 fc=PANEL, ec=(1, 1, 1, 0.07), lw=1.2, transform=bg.transAxes))
-    bg.add_patch(plt.Rectangle((0.045, 0.905), 0.032, 0.007, fc=BUTTER, transform=bg.transAxes))
     fig.text(0.045, 0.855, title, fontsize=21, fontweight="bold", color=INK)
     fig.text(0.045, 0.815, subtitle, fontsize=12.5, color=MUTED)
     return fig
