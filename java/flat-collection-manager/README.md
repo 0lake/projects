@@ -130,7 +130,7 @@ sequenceDiagram
 
 ## База данных
 
-<p align="center"><img src="docs/er.svg" alt="Схема базы данных: таблицы users и flats, связь по владельцу" width="100%"></p>
+<p align="center"><img src="docs/er.svg?v=2" alt="Схема базы данных: таблицы users и flats, связь по владельцу" width="100%"></p>
 
 Схема лежит в [`server/src/main/resources/schema.sql`](server/src/main/resources/schema.sql) и применяется при каждом запуске сервера, поэтому скрипт идемпотентен (`IF NOT EXISTS`).
 
@@ -146,7 +146,7 @@ sequenceDiagram
 
 Квартира описана двумя записями: `FlatDraft` это то, что вводит пользователь, `Flat` добавляет то, что назначает сервер (`id`, дата создания, владелец). Из-за этого клиент физически не может прислать чужого владельца или подменить дату: в `Request` едет только `FlatDraft`.
 
-<p align="center"><img src="docs/model.svg" alt="Модель и протокол: Request, Response, Flat, FlatDraft, Coordinates, House и перечисления" width="100%"></p>
+<p align="center"><img src="docs/model.svg?v=2" alt="Модель и протокол: Request, Response, Flat, FlatDraft, Coordinates, House и перечисления" width="100%"></p>
 
 ## Команды
 

@@ -45,13 +45,13 @@
 
 Сущности, их атрибуты и связи без привязки к СУБД. Жёлтым выделены связи, у которых есть собственные атрибуты (отзыв несёт оценку и дату).
 
-<p align="center"><img src="docs/infological.svg" alt="Инфологическая модель: сущности, связи и их кратность" width="100%"></p>
+<p align="center"><img src="docs/infological.svg?v=2" alt="Инфологическая модель: сущности, связи и их кратность" width="100%"></p>
 
 ## Даталогическая модель
 
 Реализация в PostgreSQL: типы данных, ключи, ограничения. Исходная учебная модель при реализации была доработана: теги вынесены в справочник, подписка привязана к пользователю, отзыв получил оценку. Таблица всех изменений с причинами: [`docs/design.md`](docs/design.md).
 
-<p align="center"><img src="docs/er.svg" alt="Даталогическая модель: 10 таблиц, ключи и ограничения" width="100%"></p>
+<p align="center"><img src="docs/er.svg?v=2" alt="Даталогическая модель: 10 таблиц, ключи и ограничения" width="100%"></p>
 
 Картинки [`infological.svg`](docs/infological.svg) и [`er.svg`](docs/er.svg) генерируются скриптом из [`tools/diagrams`](../../tools/diagrams); текстовые исходники в Mermaid лежат рядом: [`infological.mmd`](docs/infological.mmd) и [`datalogical.mmd`](docs/datalogical.mmd).
 
