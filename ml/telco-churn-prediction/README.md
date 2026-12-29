@@ -36,8 +36,8 @@
 **Что это значит на практике.** Если связаться с 40% клиентов, которых модель отметила как рискованных, можно удержать в поле зрения 81% тех, кто собирался уйти. Среди тех, с кем связались, уходящих в 2 раза больше, чем при случайном выборе (54% против 26,5%). Если связываться только с 20% самых рискованных, модель находит половину ушедших.
 
 <p align="center">
-  <img src="reports/figures/confusion_matrix.png" width="40%" alt="Матрица ошибок">
-  <img src="reports/figures/cumulative_gain.png" width="55%" alt="Кривая накопленного выигрыша">
+  <img src="reports/figures/confusion_matrix.png?v=3" width="40%" alt="Матрица ошибок">
+  <img src="reports/figures/cumulative_gain.png?v=3" width="55%" alt="Кривая накопленного выигрыша">
 </p>
 
 ### Сравнение моделей
@@ -55,8 +55,8 @@
 Победил Random Forest, его гиперпараметры подобраны через `RandomizedSearchCV` (CV PR-AUC вырос до 0,686). Честная оговорка: разница между топ-3 моделями в пределах шума, простая логистическая регрессия почти не уступает. Главный выигрыш дал не выбор алгоритма, а балансировка классов и подбор порога.
 
 <p align="center">
-  <img src="reports/figures/model_comparison.png" width="48%" alt="Сравнение моделей">
-  <img src="reports/figures/pr_curves.png" width="48%" alt="PR-кривые">
+  <img src="reports/figures/model_comparison.png?v=3" width="48%" alt="Сравнение моделей">
+  <img src="reports/figures/pr_curves.png?v=3" width="48%" alt="PR-кривые">
 </p>
 
 ### Что влияет на отток
@@ -64,14 +64,14 @@
 Permutation importance и SHAP сходятся: сильнее всего риск повышают помесячный контракт, короткий стаж и оптоволоконный интернет. Защищают долгосрочные контракты, наличие иждивенцев и подключённые защитные услуги.
 
 <p align="center">
-  <img src="reports/figures/permutation_importance.png" width="48%" alt="Permutation importance">
-  <img src="reports/figures/shap_beeswarm.png" width="48%" alt="SHAP beeswarm">
+  <img src="reports/figures/permutation_importance.png?v=3" width="48%" alt="Permutation importance">
+  <img src="reports/figures/shap_beeswarm.png?v=3" width="48%" alt="SHAP beeswarm">
 </p>
 
 Разбор клиента с самым высоким риском в выборке SHAP: помесячный контракт, стаж около месяца, оптоволокно, нет онлайн-защиты и техподдержки.
 
 <p align="center">
-  <img src="reports/figures/shap_waterfall_high_risk.png" width="55%" alt="SHAP waterfall">
+  <img src="reports/figures/shap_waterfall_high_risk.png?v=3" width="55%" alt="SHAP waterfall">
 </p>
 
 **Рекомендации для бизнеса:** в первую очередь работать с новыми клиентами на помесячных контрактах, предлагать им переход на долгосрочный тариф, а клиентам с оптоволокном подключать техподдержку и онлайн-защиту.
@@ -92,6 +92,7 @@ pip install -e ".[dev]"
 
 ```bash
 python -m churn.train
+python -m churn.eda      # разведочные графики для README
 # быстрый прогон без подбора и объяснений:
 python -m churn.train --no-tune --no-explain
 ```
@@ -181,9 +182,9 @@ telco-churn-prediction/
 В первой версии леса (ноутбук 03) Recall был всего 0,50. Причина в том, что лес обучался без балансировки классов и на другом разбиении, чем бейзлайны. В итоговом пайплайне это исправлено.
 
 <p align="center">
-  <img src="assets/charts/01-target-distribution.png" width="32%" alt="Распределение оттока">
-  <img src="assets/charts/02-contract-vs-churn.png" width="32%" alt="Контракт и отток">
-  <img src="assets/charts/03-internet-service-vs-churn.png" width="32%" alt="Интернет и отток">
+  <img src="assets/charts/01-target-distribution.png?v=3" width="32%" alt="Распределение оттока">
+  <img src="assets/charts/02-contract-vs-churn.png?v=3" width="32%" alt="Контракт и отток">
+  <img src="assets/charts/03-internet-service-vs-churn.png?v=3" width="32%" alt="Интернет и отток">
 </p>
 
 Из EDA: при помесячной оплате уходит около 43% клиентов (при долгосрочных 3-11%), при оптоволокне около 42%, пожилые клиенты уходят чаще (41,7% против 23,6%).

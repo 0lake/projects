@@ -1,17 +1,17 @@
-"""Небольшой набор для рисования схем в SVG: карточки таблиц, ортогональные связи, нотация «воронья лапка».
+"""Небольшой набор для рисования схем в SVG в стиле обложек портфолио.
 
-Шрифты Onest и Martian Mono (лицензия OFL) встраиваются в SVG подмножеством символов, поэтому
-схема одинаково выглядит на GitHub, в браузере и при печати. Ширина текста считается по метрикам
-тех же шрифтов, поэтому подписи не вылезают за карточки.
+Тёмная сцена с бликами и зерном, на ней экран со схемой: карточки таблиц с чернильным контуром,
+ортогональные связи, нотация «воронья лапка» и ромбы Чена.
 
-Шрифты берутся из пакетов @fontsource: `npm i @fontsource/onest @fontsource/martian-mono`,
-путь к node_modules задаётся переменной FONT_DIR (по умолчанию ./node_modules).
+Шрифты (Pacifico, Anonymous Pro, Bangers, лицензия OFL) лежат в tools/poster/fonts и встраиваются
+в SVG подмножеством символов, поэтому схема одинаково выглядит на GitHub и в браузере. Ширина
+текста считается по метрикам тех же шрифтов, поэтому подписи не вылезают за карточки.
 """
 from __future__ import annotations
 
 import base64
 import io
-import os
+import math
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
@@ -19,41 +19,33 @@ from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
-FONT_DIR = Path(os.environ.get("FONT_DIR", "node_modules")) / "@fontsource"
+FONT_DIR = Path(__file__).resolve().parents[1] / "poster" / "fonts"
 FAMILIES = {
-    ("Onest", 400): "onest/files/onest-{s}-400-normal.woff2",
-    ("Onest", 500): "onest/files/onest-{s}-500-normal.woff2",
-    ("Onest", 600): "onest/files/onest-{s}-600-normal.woff2",
-    ("Onest", 700): "onest/files/onest-{s}-700-normal.woff2",
-    ("Martian Mono", 400): "martian-mono/files/martian-mono-{s}-400-normal.woff2",
-    ("Martian Mono", 500): "martian-mono/files/martian-mono-{s}-500-normal.woff2",
+    ("Anonymous Pro", 400): "AnonymousPro-Regular.ttf",
+    ("Anonymous Pro", 700): "AnonymousPro-Bold.ttf",
+    ("Pacifico", 400): "Pacifico.ttf",
+    ("Bangers", 400): "Bangers.ttf",
 }
-SUBSETS = {"latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2190-21FF,U+2212,U+2215,U+2260-2265",
-           "cyrillic": "U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116",
-           "math": "U+2200-22FF"}
+TYPE, SCALE = "Anonymous Pro", 1.12     # машинопись мельче гротеска, поэтому чуть увеличена
 _fonts: dict = {}
 
 
-def _font(family: str, weight: int, sub: str) -> TTFont:
-    key = (family, weight, sub)
+def _font(family: str, weight: int) -> TTFont:
+    key = (family, weight)
     if key not in _fonts:
-        path = FONT_DIR / FAMILIES[(family, weight)].format(s=sub)
-        _fonts[key] = TTFont(path) if path.exists() else None
+        _fonts[key] = TTFont(FONT_DIR / FAMILIES[key])
     return _fonts[key]
 
 
-def text_width(text: str, size: float, family: str = "Onest", weight: int = 400) -> float:
-    w = 0.0
-    for ch in text:
-        for sub in SUBSETS:
-            f = _font(family, weight, sub)
-            g = f.getBestCmap().get(ord(ch)) if f else None
-            if g:
-                w += f["hmtx"][g][0] / f["head"].unitsPerEm * size
-                break
-        else:
-            w += 0.55 * size
-    return w
+def _face(family: str, weight: int) -> tuple[str, int]:
+    return (family, 700 if weight >= 500 else 400) if family == TYPE else (family, 400)
+
+
+def text_width(text: str, size: float, family: str = TYPE, weight: int = 400) -> float:
+    f = _font(*_face(family, weight))
+    cmap, hmtx, em = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
+    size = size * SCALE if family == TYPE else size
+    return sum(hmtx[cmap[ord(ch)]][0] / em * size if ord(ch) in cmap else .6 * size for ch in text)
 
 
 @dataclass
@@ -63,56 +55,81 @@ class Canvas:
     bg: str = "#ffffff"
     parts: list = field(default_factory=list)
     used: dict = field(default_factory=dict)   # (family, weight) -> set of chars
+    scene: "Scene | None" = None
+    title: tuple = ()                          # заголовок, подзаголовок и вспышка
 
     def add(self, s: str) -> None:
         self.parts.append(s)
 
-    def text(self, x, y, s, size=13, weight=400, fill="#222", family="Onest", anchor="start", extra=""):
+    def text(self, x, y, s, size=13, weight=400, fill="#222", family=TYPE, anchor="start", extra=""):
+        family, weight = _face(family, weight)
         self.used.setdefault((family, weight), set()).update(s)
-        fam = "'Martian Mono',monospace" if family == "Martian Mono" else "Onest,system-ui,sans-serif"
+        fam = f"'{family}','Courier New',monospace" if family == TYPE else f"'{family}',cursive"
+        size = round(size * SCALE, 2) if family == TYPE else size
         self.add(f'<text x="{x:.1f}" y="{y:.1f}" font-family="{fam}" font-size="{size}" font-weight="{weight}" '
                  f'fill="{fill}" text-anchor="{anchor}" {extra}>{escape(s)}</text>')
 
     def _font_css(self) -> str:
         css = []
         for (family, weight), chars in self.used.items():
-            for sub, rng in SUBSETS.items():
-                src = FONT_DIR / FAMILIES[(family, weight)].format(s=sub)
-                if _font(family, weight, sub) is None:
-                    continue
-                cmap = _font(family, weight, sub).getBestCmap()
-                need = [c for c in chars if ord(c) in cmap]
-                if not need:
-                    continue
-                f = TTFont(src)
-                opts = subset.Options()
-                opts.flavor = "woff2"
-                opts.layout_features = ["kern", "liga", "calt"]
-                sb = subset.Subsetter(opts)
-                sb.populate(text="".join(need))
-                sb.subset(f)
-                buf = io.BytesIO()
-                f.flavor = "woff2"
-                f.save(buf)
-                data = base64.b64encode(buf.getvalue()).decode()
-                css.append(f"@font-face{{font-family:'{family}';font-weight:{weight};unicode-range:{rng};"
-                           f"src:url(data:font/woff2;base64,{data}) format('woff2');}}")
+            f = TTFont(FONT_DIR / FAMILIES[(family, weight)])
+            opts = subset.Options()
+            opts.flavor = "woff2"
+            sb = subset.Subsetter(opts)
+            sb.populate(text="".join(chars))
+            sb.subset(f)
+            buf = io.BytesIO()
+            f.flavor = "woff2"
+            f.save(buf)
+            data = base64.b64encode(buf.getvalue()).decode()
+            css.append(f"@font-face{{font-family:'{family}';font-weight:{weight};"
+                       f"src:url(data:font/woff2;base64,{data}) format('woff2');}}")
         return "".join(css)
 
     def svg(self, title: str = "") -> str:
+        body, self.parts = self.parts, []
+        _draw_header(self, *self.title)
+        top, self.parts = self.parts, body
+        self.height += LIFT
         head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width:.0f}" height="{self.height:.0f}" '
                 f'viewBox="0 0 {self.width:.0f} {self.height:.0f}" role="img">')
         if title:
             head += f"<title>{escape(title)}</title>"
-        defs = ('<defs><style>' + self._font_css() + '</style>'
-                '<filter id="sh" x="-10%" y="-10%" width="120%" height="130%">'
-                '<feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#1b1030" flood-opacity=".10"/></filter>'
-                '</defs>')
-        bg = f'<rect width="100%" height="100%" rx="18" fill="{self.bg}"/>'
-        return head + defs + bg + "".join(self.parts) + "</svg>"
+        sc, w, h = self.scene, self.width, self.height
+        grads = "".join(
+            f'<radialGradient id="g{i}" gradientUnits="userSpaceOnUse" cx="{x * w:.0f}" cy="{y * h:.0f}" r="{r * w:.0f}">'
+            f'<stop offset="0" stop-color="{c}" stop-opacity="{o}"/><stop offset=".5" stop-color="{c}" '
+            f'stop-opacity="{o * .4:.2f}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
+            for i, (x, y, r, c, o) in enumerate(sc.glows))
+        defs = ("<defs><style>" + self._font_css() + "</style>"
+                f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{sc.bg[0]}"/>'
+                f'<stop offset="1" stop-color="{sc.bg[1]}"/></linearGradient>{grads}'
+                f'<clipPath id="card"><rect width="{w:.0f}" height="{h:.0f}" rx="24"/></clipPath>'
+                '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" '
+                'baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  '
+                '0 0 0 0 .9  0 0 0 .75 -.28"/></filter></defs>')
+        glow = "".join(f'<rect width="100%" height="100%" fill="url(#g{i})"/>' for i in range(len(sc.glows)))
+        # экран: тень, рамка, бумага
+        x, y, sw, sh = 20, 104, w - 40, h - 124
+        bg = (f'<g clip-path="url(#card)"><rect width="100%" height="100%" fill="url(#bg)"/>{glow}'
+              '<rect width="100%" height="100%" filter="url(#grain)" opacity=".5"/></g>'
+              f'<rect x="{x + 5}" y="{y + 7}" width="{sw:.0f}" height="{sh:.0f}" rx="16" fill="#000" opacity=".35"/>'
+              f'<rect x="{x}" y="{y}" width="{sw:.0f}" height="{sh:.0f}" rx="16" fill="{self.bg}" '
+              f'stroke="{sc.ink}" stroke-width="8"/>')
+        return head + defs + bg + f'<g transform="translate(0 {LIFT})">' + "".join(self.parts) + "</g>" + "".join(top) + "</svg>"
 
     def save(self, path: Path, title: str = "") -> None:
         Path(path).write_text(self.svg(title), encoding="utf-8")
+
+
+@dataclass
+class Scene:
+    """Фон схемы: цвета берутся с обложки проекта."""
+    bg: tuple            # два цвета диагонального градиента
+    glows: list          # (x, y, радиус, цвет, непрозрачность), координаты и радиус в долях ширины и высоты
+    accent: str          # тень заголовка
+    ink: str             # рамка экрана
+    cream: str = "#fbe8c8"
 
 
 # ---------------------------------------------------------------- карточки таблиц
@@ -138,9 +155,12 @@ class Theme:
     stripe: str = "#f6f4f9"
     border: str = "#e3dfea"
     chip: str = "#f0edf5"
+    scene: Scene | None = None
 
 
 ROW, HEAD, PAD = 27, 42, 14
+SHADOW = 6      # жёсткая тень карточек: связи справа и снизу начинаются от её края
+LIFT = 26       # воздух между рамкой экрана и схемой
 
 
 class Table:
@@ -148,8 +168,8 @@ class Table:
                  stereotype: str = "", width: float | None = None):
         self.name, self.cols, self.x, self.y, self.t = name, cols, x, y, theme
         self.kind, self.stereotype = kind, stereotype
-        name_w = max([text_width(c.name, 13, weight=600 if "PK" in c.key else 400) for c in cols] + [0])
-        type_w = max([text_width(c.type, 11.5, "Martian Mono") for c in cols] + [0])
+        name_w = max([text_width(c.name, 13, weight=700) for c in cols] + [0])
+        type_w = max([text_width(c.type, 11.5) for c in cols] + [0])
         note_w = max([text_width(c.note, 10.5, weight=500) + 14 for c in cols if c.note] + [0])
         self.badge_w = 34 if kind == "table" else 0
         self.cx_type = PAD + self.badge_w + name_w + 18
@@ -168,14 +188,14 @@ class Table:
         else:
             i = col if isinstance(col, int) else [c.name for c in self.cols].index(col)
             y = self.row_y(i)
-        x = self.x if side == "l" else self.x + self.w
+        x = self.x if side == "l" else self.x + self.w + SHADOW
         return x, y
 
     def draw(self, cv: Canvas) -> None:
         t, x, y, w, h = self.t, self.x, self.y, self.w, self.h
-        cv.add(f'<g filter="url(#sh)"><rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" rx="12" fill="#fff" '
-               f'stroke="{t.border}"/></g>')
-        cv.add(f'<path d="M{x} {y + 12}a12 12 0 0 1 12 -12h{w - 24:.1f}a12 12 0 0 1 12 12v{HEAD - 12}h{-w:.1f}z" '
+        cv.add(f'<rect x="{x + 6}" y="{y + 6}" width="{w:.1f}" height="{h}" rx="9" fill="{t.ink}"/>'
+               f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" rx="9" fill="#fffdf8"/>')
+        cv.add(f'<path d="M{x} {y + 9}a9 9 0 0 1 9 -9h{w - 18:.1f}a9 9 0 0 1 9 9v{HEAD - 9}h{-w:.1f}z" '
                f'fill="{t.head}"/>')
         ty = y + HEAD / 2 + 5
         if self.kind == "table":
@@ -200,22 +220,25 @@ class Table:
                 for k in c.key.split():
                     col = t.pk if k == "PK" else t.fk
                     if k == "PK":
-                        cv.add(f'<g stroke="{col}" stroke-width="1.8" fill="none" stroke-linecap="round">'
+                        cv.add(f'<g stroke="{col}" stroke-width="2.3" fill="none" stroke-linecap="round">'
                                f'<circle cx="{bx + 4}" cy="{cy - 4.5}" r="3.4"/><path d="M{bx + 7.4} {cy - 4.5}h7'
                                f'M{bx + 12} {cy - 4.5}v3"/></g>')
                     else:
-                        cv.add(f'<g stroke="{col}" stroke-width="1.8" fill="none" stroke-linecap="round">'
+                        cv.add(f'<g stroke="{col}" stroke-width="2.3" fill="none" stroke-linecap="round">'
                                f'<path d="M{bx + 1} {cy - 4.5}h12M{bx + 9} {cy - 8.5}l4 4l-4 4"/></g>')
                     bx += 16 if len(c.key.split()) > 1 else 0
             nx = x + PAD + self.badge_w
-            cv.text(nx, cy, c.name, 13, 600 if "PK" in c.key else 400, t.ink)
+            cv.text(nx, cy, c.name, 13, 700, t.ink)
             if c.type:
-                cv.text(x + self.cx_type, cy, c.type, 11.5, 400, t.muted, "Martian Mono")
+                cv.text(x + self.cx_type, cy, c.type, 11.5, 400, t.muted)
             if c.note:
                 nw = text_width(c.note, 10.5, weight=500) + 12
                 cv.add(f'<rect x="{x + self.cx_note:.1f}" y="{cy - 12.5}" width="{nw:.1f}" height="17" rx="8.5" '
                        f'fill="{t.chip}"/>')
-                cv.text(x + self.cx_note + 6, cy - 0.5, c.note, 10.5, 500, t.muted)
+                cv.text(x + self.cx_note + 6, cy - 0.5, c.note, 10.5, 500, t.ink)
+        cv.add(f'<path d="M{x} {y + HEAD}h{w:.1f}" stroke="{t.ink}" stroke-width="2.2"/>'
+               f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" rx="9" fill="none" stroke="{t.ink}" '
+               f'stroke-width="2.4"/>')
 
 
 # ---------------------------------------------------------------- связи
@@ -274,10 +297,10 @@ def end_mark(cv: Canvas, p: tuple[float, float], side: str, kind: str, color: st
     if kind == "many":
         parts.append(f"M{x + 16 * s} {y - 7}V{y + 7}")
     if parts:
-        cv.add(f'<path d="{"".join(parts)}" stroke="{color}" stroke-width="1.8" fill="none" stroke-linecap="round"/>')
+        cv.add(f'<path d="{"".join(parts)}" stroke="{color}" stroke-width="2.3" fill="none" stroke-linecap="round"/>')
     if kind in ("zero_one", "zero_many"):
         cx = x + (19 if kind == "zero_many" else 15) * s
-        cv.add(f'<circle cx="{cx}" cy="{y}" r="4.3" fill="{bg}" stroke="{color}" stroke-width="1.8"/>')
+        cv.add(f'<circle cx="{cx}" cy="{y}" r="4.3" fill="{bg}" stroke="{color}" stroke-width="2.3"/>')
 
 
 def link(cv: Canvas, a: Table, acol, b: Table, bcol, a_kind: str, b_kind: str, color: str, sa: str | None = None,
@@ -294,7 +317,7 @@ def link(cv: Canvas, a: Table, acol, b: Table, bcol, a_kind: str, b_kind: str, c
     pa, pb = a.anchor(acol, sa), b.anchor(bcol, sb)
     pts = route(pa, sa, pb, sb, mid)
     dash = ' stroke-dasharray="6 5"' if dashed else ""
-    cv.parts.insert(0, f'<path d="{ortho(pts)}" stroke="{color}" stroke-width="1.8" fill="none"{dash} '
+    cv.parts.insert(0, f'<path d="{ortho(pts)}" stroke="{color}" stroke-width="2.3" fill="none"{dash} '
                        f'stroke-linejoin="round"/>')
     end_mark(cv, pa, sa, a_kind, color, bg)
     end_mark(cv, pb, sb, b_kind, color, bg)
@@ -317,17 +340,17 @@ def link(cv: Canvas, a: Table, acol, b: Table, bcol, a_kind: str, b_kind: str, c
 def legend(cv: Canvas, x: float, y: float, theme: Theme, bg: str = "#fff", extra: list[str] | None = None) -> None:
     """Легенда: ключи и кратности."""
     t = theme
-    cv.add(f'<g stroke="{t.pk}" stroke-width="1.8" fill="none" stroke-linecap="round"><circle cx="{x + 4}" cy="{y - 4.5}" '
+    cv.add(f'<g stroke="{t.pk}" stroke-width="2.3" fill="none" stroke-linecap="round"><circle cx="{x + 4}" cy="{y - 4.5}" '
            f'r="3.4"/><path d="M{x + 7.4} {y - 4.5}h7M{x + 12} {y - 4.5}v3"/></g>')
     cv.text(x + 22, y, "первичный ключ", 11.5, 500, t.muted)
     x2 = x + 22 + text_width("первичный ключ", 11.5, weight=500) + 22
-    cv.add(f'<g stroke="{t.fk}" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M{x2 + 1} {y - 4.5}h12'
+    cv.add(f'<g stroke="{t.fk}" stroke-width="2.3" fill="none" stroke-linecap="round"><path d="M{x2 + 1} {y - 4.5}h12'
            f'M{x2 + 9} {y - 8.5}l4 4l-4 4"/></g>')
     cv.text(x2 + 22, y, "внешний ключ", 11.5, 500, t.muted)
     x3 = x2 + 22 + text_width("внешний ключ", 11.5, weight=500) + 30
     for kind, lab in (("one", "ровно один"), ("zero_one", "ноль или один"), ("zero_many", "ноль или много"),
                       ("many", "один или много")):
-        cv.add(f'<path d="M{x3} {y - 4.5}h34" stroke="{t.accent}" stroke-width="1.8"/>')
+        cv.add(f'<path d="M{x3} {y - 4.5}h34" stroke="{t.accent}" stroke-width="2.3"/>')
         end_mark(cv, (x3 + 34, y - 4.5), "l", kind, t.accent, bg)
         cv.text(x3 + 42, y, lab, 11.5, 500, t.muted)
         x3 += 42 + text_width(lab, 11.5, weight=500) + 24
@@ -336,9 +359,36 @@ def legend(cv: Canvas, x: float, y: float, theme: Theme, bg: str = "#fff", extra
         x3 += text_width(e, 11.5, weight=500) + 24
 
 
-def header(cv: Canvas, x: float, y: float, title: str, subtitle: str, theme: Theme) -> None:
-    cv.text(x, y + 8, title, 21, 700, theme.ink)
-    cv.text(x, y + 30, subtitle, 13, 400, theme.muted)
+def header(cv: Canvas, title: str, subtitle: str, theme: Theme, burst: str = "") -> None:
+    """Задаёт сцену, заголовок, подзаголовок и текст комиксовой вспышки (латиницей)."""
+    cv.scene, cv.title = theme.scene, (title, subtitle, burst)
+
+
+def _draw_header(cv: Canvas, title: str, subtitle: str, burst: str) -> None:
+    sc = cv.scene
+    for k in (4, 3, 2, 1, 0):
+        cv.text(34 + k, 54 + k, title, 34, 400, sc.accent if k else sc.cream, "Pacifico")
+    cv.text(37, 86, subtitle, 13.5, 700, "#ffffff")
+    w = cv.width
+
+    def star(cx, cy, r, color):
+        pts = " ".join(f"{cx + (r if i % 2 == 0 else r * .27) * math.sin(i * math.pi / 4):.1f},"
+                       f"{cy - (r if i % 2 == 0 else r * .27) * math.cos(i * math.pi / 4):.1f}" for i in range(8))
+        cv.add(f'<polygon points="{pts}" fill="{color}"/>')
+
+    if burst:
+        n, cx, cy = 14, w - 92, 60
+        pts = []
+        for i in range(2 * n):
+            r = 47 * (.92 + .16 * ((i * 37) % 11) / 10) if i % 2 == 0 else 34
+            pts.append((r * 1.15 * math.sin(i * math.pi / n), -r * math.cos(i * math.pi / n)))
+        for d, fill in ((4, sc.accent), (0, "#ffe2b0")):
+            cv.add(f'<polygon points="{" ".join(f"{cx + px + d:.1f},{cy + py + d:.1f}" for px, py in pts)}" '
+                   f'fill="{fill}" stroke="#120a24" stroke-width="2.6"/>')
+        cv.text(cx, cy + 9, burst, 27, 400, "#120a24", "Bangers", anchor="middle",
+                extra=f'transform="rotate(-8 {cx} {cy})"')
+        star(w - 190, 40, 13, sc.cream)
+        star(w - 222, 72, 7, sc.accent)
 
 
 # ---------------------------------------------------------------- инфологическая модель
@@ -347,11 +397,11 @@ def header(cv: Canvas, x: float, y: float, title: str, subtitle: str, theme: The
 class Diamond:
     """Связь в нотации Чена: ромб с названием и (необязательно) атрибутами под ним."""
 
-    def __init__(self, name: str, cx: float, cy: float, theme: Theme, attrs: str = "", fill: str = "#fff4d6",
-                 stroke: str = "#d39b2a"):
+    def __init__(self, name: str, cx: float, cy: float, theme: Theme, attrs: str = "", fill: str = "#ffd977",
+                 stroke: str | None = None):
         self.name, self.cx, self.cy, self.t, self.attrs = name, cx, cy, theme, attrs
-        self.fill, self.stroke = fill, stroke
-        self.w = max(text_width(name, 13, weight=700) + 70, text_width(attrs, 10.5) * 1.9 + 20)
+        self.fill, self.stroke = fill, stroke or theme.ink
+        self.w = max(text_width(name, 13, weight=700) + 70, text_width(attrs, 10.5, weight=700) * 2 + 20)
         self.h = 74 if attrs else 54
         self.x, self.y = cx - self.w / 2, cy - self.h / 2
 
@@ -362,18 +412,19 @@ class Diamond:
     def draw(self, cv: Canvas) -> None:
         x, y, w, h, cx, cy = self.x, self.y, self.w, self.h, self.cx, self.cy
         r = 6
-        cv.add(f'<g filter="url(#sh)"><path d="M{cx} {y + r * .3}L{x + w - r} {cy - r * .3}Q{x + w} {cy} {x + w - r} '
+        cv.add(f'<path d="M{cx + 5} {y + 5}l{w / 2} {h / 2}l{-w / 2} {h / 2}l{-w / 2} {-h / 2}z" fill="{self.t.ink}"/>'
+               f'<path d="M{cx} {y + r * .3}L{x + w - r} {cy - r * .3}Q{x + w} {cy} {x + w - r} '
                f'{cy + r * .3}L{cx} {y + h - r * .3}L{x + r} {cy + r * .3}Q{x} {cy} {x + r} {cy - r * .3}Z" '
-               f'fill="{self.fill}" stroke="{self.stroke}" stroke-width="1.6" stroke-linejoin="round"/></g>')
-        cv.text(cx, cy + (0 if self.attrs else 4.5), self.name, 13, 700, self.t.ink, anchor="middle")
+               f'fill="{self.fill}" stroke="{self.stroke}" stroke-width="2.4" stroke-linejoin="round"/>')
+        cv.text(cx, cy + (0 if self.attrs else 4.5), self.name, 13.5, 700, self.t.ink, anchor="middle")
         if self.attrs:
-            cv.text(cx, cy + 15, self.attrs, 10.5, 400, self.t.muted, anchor="middle")
+            cv.text(cx, cy + 15, self.attrs, 10.5, 700, self.t.ink, anchor="middle")
 
 
 def mid_anchor(tb: Table, side: str) -> tuple[float, float]:
     """Середина стороны карточки сущности."""
-    return {"l": (tb.x, tb.y + tb.h / 2), "r": (tb.x + tb.w, tb.y + tb.h / 2), "t": (tb.x + tb.w / 2, tb.y),
-            "b": (tb.x + tb.w / 2, tb.y + tb.h)}[side]
+    return {"l": (tb.x, tb.y + tb.h / 2), "r": (tb.x + tb.w + SHADOW, tb.y + tb.h / 2), "t": (tb.x + tb.w / 2, tb.y),
+            "b": (tb.x + tb.w / 2, tb.y + tb.h + SHADOW)}[side]
 
 
 def chip(cv: Canvas, x: float, y: float, text: str, color: str, bg: str = "#fff") -> None:
@@ -398,7 +449,7 @@ def connect(cv: Canvas, a: tuple[float, float], sa: str, b: tuple[float, float],
     else:
         pts = [(x1, y1), (x1, y2), (x2, y2)]
     dash = ' stroke-dasharray="6 5"' if dashed else ""
-    cv.parts.insert(0, f'<path d="{ortho(pts)}" stroke="{color}" stroke-width="1.8" fill="none"{dash}/>')
+    cv.parts.insert(0, f'<path d="{ortho(pts)}" stroke="{color}" stroke-width="2.3" fill="none"{dash}/>')
 
     def off(p, side, d=24):
         x, y = p

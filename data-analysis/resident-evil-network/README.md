@@ -69,23 +69,23 @@ flowchart LR
 - **Ada Wong** связана с 14 персонажами, но её betweenness всего 52,5. У неё много связей, но мостом между группами она не служит.
 
 <p align="center">
-  <img src="assets/figures/network-final.png" alt="Финальная сеть" width="85%">
+  <img src="assets/figures/network-final.png?v=3" alt="Финальная сеть" width="85%">
 </p>
 
 <p align="center">
-  <img src="assets/figures/network-evolution.png" alt="Эволюция метрик сети" width="85%">
+  <img src="assets/figures/network-evolution.png?v=3" alt="Эволюция метрик сети" width="85%">
 </p>
 
 <details>
 <summary><b>Ещё графики: betweenness и корреляции метрик</b></summary>
 <br>
 <p align="center">
-  <img src="assets/figures/betweenness-top15.png" width="48%" alt="Топ-15 по betweenness">
-  <img src="assets/figures/betweenness-over-time.png" width="48%" alt="Betweenness во времени">
+  <img src="assets/figures/betweenness-top15.png?v=3" width="48%" alt="Топ-15 по betweenness">
+  <img src="assets/figures/betweenness-over-time.png?v=3" width="48%" alt="Betweenness во времени">
 </p>
 <p align="center">
-  <img src="assets/figures/betweenness-heatmap.png" width="48%" alt="Heatmap betweenness">
-  <img src="assets/figures/metric-correlation.png" width="48%" alt="Корреляции метрик">
+  <img src="assets/figures/betweenness-heatmap.png?v=3" width="48%" alt="Heatmap betweenness">
+  <img src="assets/figures/metric-correlation.png?v=3" width="48%" alt="Корреляции метрик">
 </p>
 </details>
 
@@ -96,7 +96,7 @@ resident-evil-network/
 ├── analysis/
 │   ├── 01_build_network.R        # очистка данных, построение сети, снимки
 │   ├── 02_analyze_evolution.R    # метрики, сообщества, визуализации
-│   └── 03_figures.py             # графики betweenness и корреляций для README
+│   └── 03_figures.py             # все графики README
 ├── data/                         # CSV с Kaggle (не в репозитории)
 ├── report/                       # полный HTML-отчёт
 └── assets/                       # баннер и графики
@@ -106,7 +106,7 @@ resident-evil-network/
 
 1. Скачайте CSV по инструкции в [data/README.md](./data/README.md).
 2. Установите пакеты: `install.packages(c("dplyr","tidyr","igraph","ggplot2","knitr","kableExtra","reshape2","RColorBrewer","scales","visNetwork"))`.
-3. Запустите по порядку из корня проекта: `Rscript analysis/01_build_network.R`, затем `Rscript analysis/02_analyze_evolution.R`. Графики для README: `python analysis/03_figures.py` (нужны pandas и matplotlib).
+3. Запустите по порядку из корня проекта: `Rscript analysis/01_build_network.R`, затем `Rscript analysis/02_analyze_evolution.R`. Графики для README: `python analysis/03_figures.py` (нужны pandas, matplotlib и networkx).
 
 Скрипты выделены из исходного R Markdown отчёта. Блок `library()` восстановлен по используемым функциям.
 

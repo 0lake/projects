@@ -1,124 +1,106 @@
-import matplotlib
+"""Графики проекта в общем стиле портфолио: киноплёнка на экране драйв-ина."""
+import sys
+from pathlib import Path
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.ticker import MultipleLocator
 from sklearn.decomposition import PCA
 
-PALETTE = ["#6366F1", "#F59E0B", "#10B981", "#EC4899", "#06B6D4", "#EF4444"]
-INK, MUTED, GRID, BG = "#1e1b4b", "#6b7280", "#e5e7eb", "#ffffff"
-FEATURE_RU = {"Movie.Rating": "Рейтинг", "Votes": "Голоса", "MetaScore": "MetaScore", "Gross": "Сборы",
-              "Run.Time.in.minutes": "Длительность"}
+for _parent in Path(__file__).resolve().parents:
+    if (_parent / "tools" / "poster" / "poster.py").exists():
+        sys.path.insert(0, str(_parent / "tools" / "poster"))
+        break
+from poster import Poster  # noqa: E402
+
+FEATURE_RU = {"Movie.Rating": "рейтинг", "Votes": "голоса", "MetaScore": "MetaScore", "Gross": "сборы",
+              "Run.Time.in.minutes": "длительность"}
 
 
-def _style() -> None:
-    plt.rcParams.update({
-        "font.family": ["Onest", "DejaVu Sans"], "font.size": 11, "axes.titlesize": 12.5,
-        "axes.titleweight": "semibold", "axes.titlelocation": "left", "axes.titlepad": 10,
-        "axes.edgecolor": GRID, "axes.labelcolor": MUTED, "axes.labelsize": 10.5, "axes.grid": True,
-        "grid.color": GRID, "grid.linewidth": 0.8, "xtick.color": MUTED, "ytick.color": MUTED,
-        "xtick.major.size": 0, "ytick.major.size": 0, "axes.spines.top": False, "axes.spines.right": False,
-        "figure.facecolor": BG, "axes.facecolor": BG, "text.color": INK, "legend.frameon": False,
-    })
-
-
-def _suptitle(fig, title: str, subtitle: str) -> None:
-    h = fig.get_figheight()
-    fig.text(0.012, 1 - 0.16 / h, title, fontsize=16, fontweight="bold", color=INK, va="top")
-    fig.text(0.012, 1 - 0.48 / h, subtitle, fontsize=11, color=MUTED, va="top")
+def _ru(text: str) -> str:
+    return text.replace(".", ",")
 
 
 def pca_grid(X, label_sets: dict, out):
-    _style()
+    """Одна панель на алгоритм, номера кластеров выровнены по первому алгоритму."""
     Z = PCA(n_components=2, random_state=0).fit_transform(X)
-    n = len(label_sets)
-    cols = 3
-    rows = int(np.ceil(n / cols))
-    fig, axes = plt.subplots(rows, cols, figsize=(5.2 * cols, 4.3 * rows + 0.9), squeeze=False, sharex=True,
-                             sharey=True)
-    for ax, (name, lab) in zip(axes.ravel(), label_sets.items()):
-        for c in np.unique(lab):
-            m = lab == c
-            ax.scatter(Z[m, 0], Z[m, 1], s=5, alpha=0.55, color=PALETTE[c % len(PALETTE)], linewidths=0,
-                       rasterized=True)
-        ax.set_title(name)
-        ax.set_xlabel("PC1")
-        ax.set_ylabel("PC2")
-    legend_ax = axes.ravel()[n] if n < rows * cols else None
-    for ax in axes.ravel()[n:]:
-        ax.axis("off")
-    if legend_ax is not None:
-        k = int(max(lab.max() for lab in label_sets.values())) + 1
-        for c in range(k):
-            legend_ax.scatter([], [], s=60, color=PALETTE[c % len(PALETTE)], label=f"кластер {c}")
-        legend_ax.legend(loc="center", fontsize=11.5, labelcolor=INK, handletextpad=0.4)
-    _suptitle(fig, "Кластеры в проекции на две главные компоненты",
-              "Пять алгоритмов, k = 4; цвета внутри одной панели, номера между панелями не сопоставлены")
-    fig.tight_layout(rect=(0, 0, 1, 1 - 0.85 / fig.get_figheight()))
-    fig.savefig(out, dpi=150)
-    plt.close(fig)
+    k = int(max(lab.max() for lab in label_sets.values())) + 1
+    fig = Poster("Один датасет, пять взглядов", f"Фильмы в проекции на две главные компоненты, k = {k}", "movies",
+                 (14, 10), note="Цвета подобраны так, чтобы похожие кластеры разных алгоритмов совпадали по цвету.")
+    c, ink = fig.p["c"], fig.p["ink"]
+    reference = next(iter(label_sets.values()))
+    order = np.random.default_rng(0).permutation(len(Z))
+    for i, (name, lab) in enumerate(label_sets.items()):
+        row, col = divmod(i, 3)
+        ax = fig.ax(x=(col / 3, (col + 1) / 3), y=(.5 - row * .5, 1 - row * .5), left=.3, right=.3, top=.65, bottom=.2)
+        color = _match(lab, reference, k)
+        ax.scatter(Z[order, 0], Z[order, 1], s=7, c=[c[color[v]] for v in lab[order]], lw=0, alpha=.75, rasterized=True)
+        ax.set(xticks=[], yticks=[], xlim=(Z[:, 0].min(), Z[:, 0].max()), ylim=(Z[:, 1].min(), Z[:, 1].max()))
+        ax.patch.set(facecolor="#ffffff", alpha=.55)
+        for spine in ax.spines.values():
+            spine.set(visible=True, color=ink, linewidth=2.4)
+        ax.text(0, 1, name, transform=ax.transAxes, fontsize=16, va="bottom", color=ink, position=(0, 1.03))
+    ax = fig.ax(x=(2 / 3, 1), y=(0, .5), left=.3, right=.3, top=.65, bottom=.2)
+    ax.axis("off")
+    for j in range(k):
+        y = .82 - j * .19
+        ax.scatter([.12], [y], s=520, color=c[j], edgecolor=ink, lw=2.4)
+        ax.text(.24, y, f"кластер {j}", va="center", fontsize=17, color=ink)
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    fig.save(out)
+
+
+def _match(lab, reference, k):
+    """Жадное соответствие номеров кластеров по числу общих объектов."""
+    table = np.array([[np.sum((lab == a) & (reference == b)) for b in range(k)] for a in range(k)], dtype=float)
+    result = {}
+    for _ in range(k):
+        a, b = np.unravel_index(np.argmax(table), table.shape)
+        result[a] = int(b)
+        table[a, :], table[:, b] = -1, -1
+    return result
 
 
 def k_selection(df, out):
-    _style()
-    fig, (a, b) = plt.subplots(1, 2, figsize=(11.5, 4.4))
     best = df.loc[df["silhouette"].idxmax()]
-    for ax, col, color, title in ((a, "inertia", PALETTE[0], "Метод локтя: инерция"),
-                                  (b, "silhouette", PALETTE[1], "Средний силуэт")):
-        ax.plot(df["k"], df[col], color=color, lw=2.4, marker="o", ms=7, mfc="white", mew=2)
-        ax.fill_between(df["k"], df[col], df[col].min() - (df[col].max() - df[col].min()) * 0.08, color=color,
-                        alpha=0.07)
-        ax.set_title(title)
-        ax.set_xlabel("число кластеров k")
+    k = int(best["k"])
+    fig = Poster("Сколько кластеров на самом деле", "Инерция убывает плавно, а силуэт показывает пик", "movies", (13, 6.6),
+                 burst=f"k = {k}")
+    c, ink = fig.p["c"], fig.p["ink"]
+    a = fig.ax(x=(0, .5), left=1.05, right=.3, top=.85, bottom=.75, grid="y")
+    b = fig.ax(x=(.5, 1), left=.95, right=.5, top=.85, bottom=.75, grid="y")
+    for ax, col, color, title in ((a, "inertia", c[1], "инерция, метод локтя"), (b, "silhouette", c[0], "средний силуэт")):
+        ax.fill_between(df["k"], df[col], df[col].min() - np.ptp(df[col]) * .12, color=color, alpha=.18, lw=0)
+        fig.line(ax, df["k"], df[col], color, lw=4, marker=True, outline=False)
         ax.set_xticks(df["k"])
-        ax.margins(y=0.08)
-    a.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(5000))
-    a.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:g} тыс."))
-    b.scatter([best["k"]], [best["silhouette"]], s=180, color=PALETTE[1], zorder=5, edgecolor="white", lw=2)
-    b.annotate(f"максимум при k = {int(best['k'])}", (best["k"], best["silhouette"]), xytext=(14, -4),
-               textcoords="offset points", fontsize=10.5, color=INK, fontweight="semibold", va="top")
-    _suptitle(fig, "Выбор числа кластеров (K-Means)", "Инерция убывает плавно, силуэт показывает пик")
-    fig.tight_layout(rect=(0, 0, 1, 1 - 0.85 / fig.get_figheight()))
-    fig.savefig(out, dpi=150)
-    plt.close(fig)
+        ax.set_xlabel("число кластеров k")
+        ax.set_ylim(df[col].min() - np.ptp(df[col]) * .12, df[col].max() + np.ptp(df[col]) * .12)
+        fig.label(ax, title)
+    a.yaxis.set_major_locator(MultipleLocator(5000))
+    b.yaxis.set_major_locator(MultipleLocator(.01))
+    a.yaxis.set_major_formatter(lambda v, _: f"{v / 1000:.0f} тыс.")
+    b.yaxis.set_major_formatter(lambda v, _: _ru(f"{v:.2f}"))
+    b.scatter([k], [best["silhouette"]], s=330, color=c[3], edgecolor=ink, lw=2.6, zorder=8)
+    fig.save(out)
 
 
 def _fmt(col: str, v: float) -> str:
     if col == "Gross":
-        return f"{v / 1e6:.1f} млн $"
+        return _ru(f"{v / 1e6:.1f}") + " млн $"
     if col == "Votes":
-        return f"{v / 1e3:.1f} тыс."
+        return _ru(f"{v / 1e3:.1f}") + " тыс."
     if col == "Run.Time.in.minutes":
         return f"{v:.0f} мин"
-    return f"{v:.1f}"
+    return _ru(f"{v:.1f}")
 
 
 def profile_heatmap(profile, out):
-    _style()
     z = (profile - profile.mean()) / profile.std(ddof=0)
-    cmap = LinearSegmentedColormap.from_list("ind", ["#0e7490", "#e0f2fe", "#ffffff", "#ede9fe", "#4338ca"])
-    fig, ax = plt.subplots(figsize=(10, 3.9))
-    im = ax.imshow(z.values, cmap=cmap, vmin=-1.8, vmax=1.8, aspect="auto")
-    ax.grid(False)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    for i in range(z.shape[0]):
-        for j, col in enumerate(profile.columns):
-            v = z.values[i, j]
-            ax.text(j, i, _fmt(col, profile.values[i, j]), ha="center", va="center", fontsize=11,
-                    fontweight="semibold", color="white" if abs(v) > 1.35 else INK)
-    ax.set_xticks(range(len(profile.columns)), [FEATURE_RU.get(c, c) for c in profile.columns], color=INK)
-    ax.set_yticks(range(len(profile.index)), [f"кластер {c}" for c in profile.index], color=INK)
-    ax.xaxis.tick_top()
-    ax.set_xticks(np.arange(-0.5, z.shape[1]), minor=True)
-    ax.set_yticks(np.arange(-0.5, z.shape[0]), minor=True)
-    ax.grid(which="minor", color="white", linewidth=3)
-    ax.tick_params(which="minor", length=0)
-    cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
-    cb.outline.set_visible(False)
-    cb.set_label("z-оценка среднего по кластеру", color=MUTED)
-    _suptitle(fig, "Профили кластеров", "В ячейках средние в исходных единицах, цвет показывает отклонение от остальных")
-    fig.tight_layout(rect=(0, 0, 1, 1 - 0.85 / fig.get_figheight()))
-    fig.savefig(out, dpi=150)
-    plt.close(fig)
+    fig = Poster("Характеры кластеров", "В плитках средние значения, цвет показывает отличие от других кластеров", "movies",
+                 (13, 6.8), note="Бирюзовое ниже остальных, оранжевое выше.")
+    c = fig.p["c"]
+    texts = [[_fmt(col, profile.values[i, j]) for j, col in enumerate(profile.columns)] for i in range(len(profile))]
+    ax = fig.ax(left=1.55, right=.3, top=.6, bottom=.25)
+    fig.tiles(ax, z.values, texts, fig.cmap(c[1], "#a9dbe0", "#fffaf0", "#ffc68f", c[0]), -1.75, 1.75,
+              [FEATURE_RU.get(col, col) for col in profile.columns], [f"кластер {i}" for i in profile.index], size=17)
+    ax.tick_params(labelsize=14.5)
+    fig.save(out)

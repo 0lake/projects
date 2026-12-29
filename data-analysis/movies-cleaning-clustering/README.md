@@ -61,7 +61,7 @@ flowchart LR
 Собственная реализация совпадает с эталоном scikit-learn (инерция 20 829 против 20 829, согласие меток ARI 0,99).
 
 <p align="center">
-  <img src="assets/figures/pca_clusters_raw.png" alt="Кластеры в проекции PCA" width="95%">
+  <img src="assets/figures/pca_clusters_raw.png?v=3" alt="Кластеры в проекции PCA" width="95%">
 </p>
 
 ### Что означают кластеры (K-Means, k = 4)

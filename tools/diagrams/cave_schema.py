@@ -1,31 +1,35 @@
 """Схемы для data-engineering/postgresql-cave-schema."""
 from pathlib import Path
 
-from svgkit import Canvas, Col, Diamond, Table, Theme, chip, connect, header, legend, link, mid_anchor
+from svgkit import Canvas, Col, Diamond, Scene, Table, Theme, chip, connect, header, legend, link, mid_anchor
 
 OUT = Path(__file__).resolve().parents[2] / "data-engineering/postgresql-cave-schema/docs"
-T = Theme(head="#163a5f", head2="#2f6ea3", accent="#4a7ba6", pk="#e3a13b", fk="#2f9e8f", ink="#0f1b2d",
-          muted="#6b7c90", stripe="#f3f7fb", border="#dbe5ef", chip="#e9f1f9")
-BG = "#f6f9fc"
+T = Theme(head="#1b5a85", head2="#2f86bb", accent="#2277ab", pk="#e8871e", fk="#1f9e8a", ink="#06192e",
+          muted="#4d6377", stripe="#eef7fd", chip="#d8edfa",
+          scene=Scene(bg=("#050b1a", "#1b4f73"), glows=[(0, .6, .3, "#ff4a1c", .55), (.55, 0, .3, "#9be8ff", .4),
+                                                           (1, .9, .35, "#3aa0e0", .5)], accent="#4db4ea",
+                      ink="#06192e", cream="#eaf8ff"))
+BG = "#f3fafe"
 
 
 def er() -> None:
     cv = Canvas(1700, 1000, BG)
-    header(cv, 64, 46, "Даталогическая модель", "10 таблиц: 7 сущностей и 3 таблицы связей, все в 3НФ", T)
+    header(cv, "Даталогическая модель", "10 таблиц: 7 сущностей и 3 таблицы связей, все в 3НФ", T,
+           "SQL!")
     loc = Table("location", [Col("location_id", "serial", "PK"), Col("name", "varchar(100)", note="unique"),
                              Col("coordinates", "point")], 64, 470, T)
     cre = Table("creature", [Col("creature_id", "serial", "PK"), Col("name", "varchar(100)"),
                              Col("speed", "integer", note="0..300000"), Col("description", "text"),
                              Col("current_location", "integer", "FK"), Col("status", "varchar(30)", note="in (...)")],
-                400, 120, T)
+                loc.x + loc.w + 96, 120, T)
     pen = Table("penguin", [Col("penguin_id", "serial", "PK"), Col("habitat", "varchar(100)"),
                             Col("population_size", "integer", note="≥ 0"), Col("behaviour", "varchar(100)"),
                             Col("current_location", "integer", "FK"), Col("status", "varchar(30)", note="in (...)")],
-                400, 372, T)
+                loc.x + loc.w + 96, 372, T)
     hum = Table("human", [Col("human_id", "serial", "PK"), Col("name", "varchar(50)"), Col("age", "integer", note="0..120"),
                           Col("gender", "gender_enum"), Col("emotion", "varchar(100)"),
                           Col("current_location", "integer", "FK"), Col("status", "varchar(30)", note="in (...)")],
-                400, 624, T)
+                loc.x + loc.w + 96, 624, T)
     right = max(t.x + t.w for t in (cre, pen, hum))
     cx = right + 110
     chase = Table("chase", [Col("creature_id", "integer", "PK FK"), Col("penguin_id", "integer", "PK FK"),
@@ -60,14 +64,15 @@ def er() -> None:
     for t in tables:
         t.draw(cv)
     cv.width = max(t.x + t.w for t in tables) + 80
-    cv.height = max(t.y + t.h for t in tables) + 80
-    legend(cv, 64, cv.height - 34, T, BG)
+    cv.height = max(t.y + t.h for t in tables) + 102
+    legend(cv, 64, cv.height - 46, T, BG)
     cv.save(OUT / "er.svg", "Даталогическая модель: пещера, туман, пингвины, люди и существо")
 
 
 def info() -> None:
     cv = Canvas(1500, 900, BG)
-    header(cv, 64, 46, "Инфологическая модель", "Сюжет: в тумане у пещеры люди и пингвины прячутся от существа", T)
+    header(cv, "Инфологическая модель", "Сюжет: в тумане у пещеры люди и пингвины прячутся от существа", T,
+           "ER!")
     E = lambda name, attrs, x, y, h=None, h2=None: Table(name, [Col(a) for a in attrs], x, y,
                                                          Theme(h or T.head, h2 or T.head2, T.accent, ink=T.ink,
                                                                muted=T.muted, stripe=T.stripe, border=T.border),
@@ -100,13 +105,13 @@ def info() -> None:
     for d in (chase, blur, exp):
         d.draw(cv)
     cv.width = 1340
-    cv.height = gal.y + gal.h + 80
-    y = cv.height - 32
+    cv.height = gal.y + gal.h + 102
+    y = cv.height - 46
     cv.add(f'<rect x="64" y="{y - 13}" width="26" height="16" rx="4" fill="{T.head}"/>')
     cv.text(98, y, "сущность", 11.5, 500, T.muted)
     cv.add(f'<rect x="170" y="{y - 13}" width="26" height="16" rx="4" fill="#1f6b4f"/>')
     cv.text(204, y, "место", 11.5, 500, T.muted)
-    cv.add(f'<path d="M270 {y - 13}l15 8l-15 8l-15 -8z" fill="#fff4d6" stroke="#d39b2a" stroke-width="1.4"/>')
+    cv.add(f'<path d="M270 {y - 13}l15 8l-15 8l-15 -8z" fill="#ffd977" stroke="{T.ink}" stroke-width="1.8"/>')
     cv.text(292, y, "связь", 11.5, 500, T.muted)
     chip(cv, 360, y - 4, "N", c, BG)
     cv.text(376, y, "кратность со стороны сущности", 11.5, 500, T.muted)

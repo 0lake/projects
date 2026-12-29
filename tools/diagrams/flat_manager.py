@@ -1,21 +1,25 @@
 """Схемы для java/flat-collection-manager: ER базы и модель классов."""
 from pathlib import Path
 
-from svgkit import Canvas, Col, Table, Theme, end_mark, header, legend, link, ortho, route, text_width
+from svgkit import Canvas, Col, Scene, Table, Theme, end_mark, header, legend, link, ortho, route, text_width
 
 OUT = Path(__file__).resolve().parents[2] / "java/flat-collection-manager/docs"
-T = Theme(head="#5e1236", head2="#b0336c", accent="#9b3b67", pk="#e3a13b", fk="#2f8f9e", ink="#24121b",
-          muted="#7d6672", stripe="#fbf5f8", border="#eddde5", chip="#f6e9ef")
-BG = "#fcf8fa"
-T_PROTO = Theme(head="#2a3350", head2="#4f5f8f", accent=T.accent, ink=T.ink, muted=T.muted, stripe="#f5f6fa",
+T = Theme(head="#a3125a", head2="#d6377f", accent="#c21f6e", pk="#e0902a", fk="#1f93a8", ink="#2a0a22",
+          muted="#775468", stripe="#fdf1f6", chip="#fbdce9",
+          scene=Scene(bg=("#1c0617", "#a3125a"), glows=[(0, .6, .3, "#ff4a1c", .55), (.55, 0, .3, "#ffd166", .4),
+                                                           (1, .9, .35, "#ff5fa2", .5)], accent="#ff5fa2",
+                      ink="#2a0a22"))
+BG = "#fff4f8"
+T_PROTO = Theme(head="#33307a", head2="#4f4ab0", accent=T.accent, ink=T.ink, muted=T.muted, stripe="#f5f6fa",
                 border="#e2e4ee", chip="#eceef6")
-T_ENUM = Theme(head="#1d5b5e", head2="#2f8f8a", accent=T.accent, ink=T.ink, muted=T.muted, stripe="#f2f8f8",
+T_ENUM = Theme(head="#0f7f8c", head2="#1896a5", accent=T.accent, ink=T.ink, muted=T.muted, stripe="#f2f8f8",
                border="#dcebea", chip="#e6f2f1")
 
 
 def er() -> None:
     cv = Canvas(1200, 700, BG)
-    header(cv, 64, 46, "Схема базы данных", "PostgreSQL: пользователи и их квартиры, владелец задаётся внешним ключом", T)
+    header(cv, "Схема базы данных", "PostgreSQL: пользователи и их квартиры, владелец задаётся внешним ключом", T,
+           "SQL!")
     users = Table("users", [Col("login", "varchar(32)", "PK", "^[A-Za-z0-9_.-]{3,32}$"),
                             Col("salt", "varchar(64)"), Col("password_hash", "varchar(128)", note="SHA-1 + соль"),
                             Col("created_at", "timestamptz", note="default now()")], 64, 150, T)
@@ -40,10 +44,10 @@ def er() -> None:
         x = flats.x + flats.w + 14
         cv.add(f'<path d="M{x} {y0 + 2}h6v{y1 - y0 - 4}h-6" stroke="{T.head2}" stroke-width="1.6" fill="none" '
                f'stroke-linecap="round"/>')
-        cv.text(x + 14, (y0 + y1) / 2 + 4.5, name, 12, 500, T.head2, "Martian Mono")
+        cv.text(x + 14, (y0 + y1) / 2 + 4.5, name, 12, 500, T.head2)
     cv.width = flats.x + flats.w + 140
-    cv.height = flats.y + flats.h + 90
-    legend(cv, 64, cv.height - 34, T, BG)
+    cv.height = flats.y + flats.h + 112
+    legend(cv, 64, cv.height - 46, T, BG)
     cv.save(OUT / "er.svg", "Схема базы данных: users и flats")
 
 
@@ -68,15 +72,16 @@ def assoc(cv: Canvas, a: Table, acol, b: Table, bcol, color: str, mid=None, star
     uml_end(cv, pb, sb, "arrow", color)
     if label:
         lx = (pts[0][0] + pts[1][0]) / 2 if len(pts) == 2 else (pts[0][0] + pts[1][0]) / 2
-        lw = text_width(label, 10.5, "Martian Mono") + 14
+        lw = text_width(label, 10.5) + 14
         cv.add(f'<rect x="{lx - lw / 2:.1f}" y="{pts[0][1] - 22:.1f}" width="{lw:.1f}" height="17" rx="8.5" '
                f'fill="{BG}" stroke="{color}" stroke-opacity=".35"/>')
-        cv.text(lx, pts[0][1] - 10, label, 10.5, 500, color, "Martian Mono", anchor="middle")
+        cv.text(lx, pts[0][1] - 10, label, 10.5, 500, color, anchor="middle")
 
 
 def model() -> None:
     cv = Canvas(1600, 1000, BG)
-    header(cv, 64, 46, "Модель классов", "Общий модуль common: протокол клиент-сервер и предметная область", T)
+    header(cv, "Модель классов", "Общий модуль common: протокол клиент-сервер и предметная область", T,
+           "UML!")
     rec = lambda n, cols, x, y, th=T, st="record": Table(n, [Col(a, b) for a, b in cols], x, y, th, kind="class",
                                                           stereotype=st)
     enum = lambda n, vals, x, y: Table(n, [Col(v) for v in vals], x, y, T_ENUM, kind="class", stereotype="enum")
@@ -123,18 +128,18 @@ def model() -> None:
     cv.add(f'<path d="M{ax - 5} {draft.y + draft.h + 9}L{ax} {draft.y + draft.h}L{ax + 5} {draft.y + draft.h + 9}" '
            f'stroke="{c}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
     lab = "toDraft() · withDraft()"
-    lw = text_width(lab, 10.5, "Martian Mono") + 14
+    lw = text_width(lab, 10.5) + 14
     ly = (flat.y + draft.y + draft.h) / 2
     cv.add(f'<rect x="{ax + 12}" y="{ly - 9}" width="{lw:.1f}" height="18" rx="9" fill="{BG}" stroke="{c}" '
            f'stroke-opacity=".35"/>')
-    cv.text(ax + 12 + lw / 2, ly + 4, lab, 10.5, 500, c, "Martian Mono", anchor="middle")
+    cv.text(ax + 12 + lw / 2, ly + 4, lab, 10.5, 500, c, anchor="middle")
     nodes = [cmd, status, req, resp, draft, flat, coords, house, view]
     for n in nodes:
         n.draw(cv)
     cv.width = max(n.x + n.w for n in nodes) + 70
-    cv.height = max(n.y + n.h for n in nodes) + 90
+    cv.height = max(n.y + n.h for n in nodes) + 112
     # легенда
-    y, x = cv.height - 34, 64
+    y, x = cv.height - 46, 64
     for th, lab in ((T_PROTO, "протокол"), (T, "предметная область"), (T_ENUM, "перечисление")):
         cv.add(f'<rect x="{x}" y="{y - 13}" width="26" height="16" rx="4" fill="{th.head}"/>')
         cv.text(x + 34, y, lab, 11.5, 500, T.muted)

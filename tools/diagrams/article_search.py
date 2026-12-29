@@ -1,17 +1,21 @@
 """Схемы для data-engineering/postgresql-article-search."""
 from pathlib import Path
 
-from svgkit import Canvas, Col, Table, Theme, header, legend, link
+from svgkit import Canvas, Col, Scene, Table, Theme, header, legend, link
 
 OUT = Path(__file__).resolve().parents[2] / "data-engineering/postgresql-article-search/docs"
-T = Theme(head="#6b3f1d", head2="#a8632c", accent="#9a6a3c", pk="#d9902b", fk="#3f7fc4", ink="#2b1d12",
-          muted="#86735f", stripe="#fbf6ef", border="#eadccb", chip="#f6ecdf")
-BG = "#fdf9f3"
+T = Theme(head="#8a4b1c", head2="#c27a35", accent="#2f6bd0", pk="#e0902a", fk="#2f6bd0", ink="#2a1608",
+          muted="#705a45", stripe="#fbf2e2", chip="#f6e2bd",
+          scene=Scene(bg=("#160c04", "#6d4617"), glows=[(0, .5, .3, "#c23a14", .6), (.5, 0, .3, "#4f7fe0", .55),
+                                                           (1, .1, .35, "#e8c872", .45)], accent="#e8a93a",
+                      ink="#2a1608"))
+BG = "#fdf3e0"
 
 
 def er() -> None:
-    cv = Canvas(1640, 990, BG)
-    header(cv, 64, 46, "Даталогическая модель", "10 таблиц PostgreSQL: пользователи, статьи, авторство, теги и активность", T)
+    cv = Canvas(1640, 1016, BG)
+    header(cv, "Даталогическая модель", "10 таблиц PostgreSQL: пользователи, статьи, авторство, теги и активность", T,
+           "SQL!")
     user = Table("app_user", [
         Col("user_id", "serial", "PK"), Col("nickname", "varchar(30)", note="unique"),
         Col("email", "varchar(254)", note="unique, regex"), Col("phone_number", "varchar(16)", note="E.164"),
@@ -27,15 +31,15 @@ def er() -> None:
     review = Table("review", [
         Col("review_id", "serial", "PK"), Col("user_id", "integer", "FK"), Col("article_id", "integer", "FK"),
         Col("rating", "smallint", note="1..5"), Col("content", "varchar(400)"), Col("review_date", "date")],
-        520, 120, T)
+        548, 120, T)
     fav = Table("favorite", [
         Col("user_id", "integer", "PK FK"), Col("article_id", "integer", "PK FK"), Col("added_at", "timestamptz")],
-        520, 380, T)
+        548, 380, T)
     author = Table("author", [
         Col("author_id", "serial", "PK"), Col("name", "varchar(50)"), Col("description", "varchar(500)"),
         Col("user_id", "integer", "FK", "unique, null"), Col("nationality", "char(2)", note="ISO 3166"),
         Col("total_articles", "integer", note="триггер"), Col("rating", "numeric(3,2)", note="триггер"),
-        Col("scopus_id", "varchar(11)", note="unique")], 520, 560, T)
+        Col("scopus_id", "varchar(11)", note="unique")], 548, 560, T)
     art = Table("article", [
         Col("article_id", "serial", "PK"), Col("title", "varchar(200)"), Col("content", "text"),
         Col("publication_date", "date"), Col("size", "integer", note="generated"), Col("views", "integer", note="≥ 0"),
@@ -44,34 +48,37 @@ def er() -> None:
         Col("search_vector", "tsvector", note="GIN")], 960, 120, T)
     aa_y = author.row_y(0) - 4 - 13.5 - 42
     aa = Table("article_author", [Col("author_id", "integer", "PK FK"), Col("article_id", "integer", "PK FK")],
-               1360, aa_y, T)
-    at = Table("article_tag", [Col("article_id", "integer", "PK FK"), Col("tag_id", "integer", "PK FK")], 1360, 120, T)
+               art.x + art.w + 96, aa_y, T)
+    at = Table("article_tag", [Col("article_id", "integer", "PK FK"), Col("tag_id", "integer", "PK FK")],
+               art.x + art.w + 96, 120, T)
     tag = Table("tag", [Col("tag_id", "serial", "PK"), Col("name", "varchar(20)", note="unique"),
-                        Col("colour", "varchar(7)", note="#RRGGBB"), Col("description", "varchar(100)")], 1360, 300, T)
+                        Col("colour", "varchar(7)", note="#RRGGBB"), Col("description", "varchar(100)")],
+                art.x + art.w + 96, 300, T)
     tables = [user, sub, sq, review, fav, author, art, aa, at, tag]
     c = T.accent
     link(cv, user, "user_id", sub, "user_id", "one", "zero_one", c, "l", "l", mid=34)
     link(cv, user, "user_id", sq, "user_id", "one", "zero_many", c, "l", "l", mid=34)
-    link(cv, user, "user_id", review, "user_id", "one", "zero_many", c, "r", "l", mid=480)
-    link(cv, user, "user_id", fav, "user_id", "one", "zero_many", c, "r", "l", mid=480)
-    link(cv, user, "user_id", author, "user_id", "zero_one", "zero_one", c, "r", "l", mid=480)
-    link(cv, art, "article_id", review, "article_id", "one", "zero_many", c, "l", "r", mid=920)
-    link(cv, art, "article_id", fav, "article_id", "one", "zero_many", c, "l", "r", mid=920)
+    link(cv, user, "user_id", review, "user_id", "one", "zero_many", c, "r", "l", mid=490)
+    link(cv, user, "user_id", fav, "user_id", "one", "zero_many", c, "r", "l", mid=490)
+    link(cv, user, None, author, "user_id", "zero_one", "zero_one", c, "r", "l", mid=515)
+    link(cv, art, "article_id", review, "article_id", "one", "zero_many", c, "l", "r", mid=918)
+    link(cv, art, "article_id", fav, "article_id", "one", "zero_many", c, "l", "r", mid=918)
     link(cv, author, "author_id", aa, "author_id", "one", "zero_many", c, "r", "l")
-    link(cv, art, "article_id", aa, "article_id", "one", "zero_many", c, "r", "l", mid=art.x + art.w + 14)
+    link(cv, art, "article_id", aa, "article_id", "one", "zero_many", c, "r", "l", mid=art.x + art.w + 44)
     link(cv, art, "article_id", at, "article_id", "one", "zero_many", c, "r", "l")
     link(cv, tag, "tag_id", at, "tag_id", "one", "zero_many", c, "r", "r", mid=max(tag.x + tag.w, at.x + at.w) + 26)
     for tb in tables:
         tb.draw(cv)
     cv.width = max(tb.x + tb.w for tb in tables) + 70
-    legend(cv, 64, 960, T, BG)
+    legend(cv, 64, 968, T, BG)
     cv.save(OUT / "er.svg", "Даталогическая модель сервиса поиска статей")
 
 
 def info() -> None:
     from svgkit import Diamond, chip, connect, mid_anchor
     cv = Canvas(1360, 900, BG)
-    header(cv, 64, 46, "Инфологическая модель", "Сущности предметной области и связи между ними, без деталей реализации", T)
+    header(cv, "Инфологическая модель", "Сущности предметной области и связи между ними, без деталей реализации", T,
+           "ER!")
     E = lambda name, attrs, x, y: Table(name, [Col(a) for a in attrs], x, y, T, kind="entity", width=170)
     sub = E("Subscription", ["plan", "price", "terms", "status"], 64, 110)
     user = E("User", ["nickname", "email", "phone_number", "age", "status", "role"], 64, 450)
@@ -104,14 +111,14 @@ def info() -> None:
         n.draw(cv)
     for d in (own, makes, review, fav, is_a, writes, tagged):
         d.draw(cv)
-    cv.height = sq.y + sq.h + 80
-    y = cv.height - 32
+    cv.height = sq.y + sq.h + 102
+    y = cv.height - 46
     cv.add(f'<rect x="64" y="{y - 13}" width="26" height="16" rx="4" fill="{T.head}"/>')
     cv.text(98, y, "сущность", 11.5, 500, T.muted)
-    cv.add(f'<path d="M190 {y - 13}l15 8l-15 8l-15 -8z" fill="#fff4d6" stroke="#d39b2a" stroke-width="1.4"/>')
-    cv.text(212, y, "связь (под названием её атрибуты)", 11.5, 500, T.muted)
-    chip(cv, 460, y - 4, "M", c, BG)
-    cv.text(476, y, "кратность со стороны сущности", 11.5, 500, T.muted)
+    cv.add(f'<path d="M192 {y - 13}l15 8l-15 8l-15 -8z" fill="#ffd977" stroke="{T.ink}" stroke-width="1.8"/>')
+    cv.text(214, y, "связь (под названием её атрибуты)", 11.5, 500, T.muted)
+    chip(cv, 486, y - 4, "M", c, BG)
+    cv.text(504, y, "кратность со стороны сущности", 11.5, 500, T.muted)
     cv.save(OUT / "infological.svg", "Инфологическая модель сервиса поиска статей")
 
 

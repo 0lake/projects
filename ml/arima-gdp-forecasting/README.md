@@ -33,18 +33,20 @@
 Модели только по истории самого ряда не лучше наивного прогноза (Theil's U около 2). Модели с внешними переменными снижают RMSE более чем вдвое, и только SARIMAX обходит наивный прогноз по Theil's U (0,93). Полная таблица: [results/metrics_report.csv](./results/metrics_report.csv).
 
 <p align="center">
-  <img src="assets/figures/comparison-all-models.png" alt="Сравнение моделей" width="85%">
+  <img src="assets/figures/comparison-all-models.png?v=3" alt="Сравнение моделей" width="85%">
 </p>
 
 <details>
 <summary><b>Прогнозы отдельных моделей</b></summary>
 <br>
-<img src="assets/figures/forecast-arima.png" alt="ARIMA" width="100%">
-<img src="assets/figures/forecast-sarima.png" alt="SARIMA" width="100%">
-<img src="assets/figures/forecast-autoarima.png" alt="AutoARIMA" width="100%">
-<img src="assets/figures/forecast-arimax.png" alt="ARIMAX" width="100%">
-<img src="assets/figures/forecast-sarimax.png" alt="SARIMAX" width="100%">
+<img src="assets/figures/forecast-arima.png?v=3" alt="ARIMA" width="100%">
+<img src="assets/figures/forecast-sarima.png?v=3" alt="SARIMA" width="100%">
+<img src="assets/figures/forecast-autoarima.png?v=3" alt="AutoARIMA" width="100%">
+<img src="assets/figures/forecast-arimax.png?v=3" alt="ARIMAX" width="100%">
+<img src="assets/figures/forecast-sarimax.png?v=3" alt="SARIMAX" width="100%">
 </details>
+
+Графики перерисованы командой `python -m arima_gdp.plots`. Исходный CSV в репозитории не хранится, поэтому ряды сняты с графиков первого отчёта ([results/forecasts_digitized.csv](./results/forecasts_digitized.csv)), их MAE отличается от таблицы не больше чем на 0,02. Ошибки на графиках взяты из самой таблицы.
 
 ## Как читать эти цифры
 

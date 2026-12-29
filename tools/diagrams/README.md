@@ -7,18 +7,15 @@
 | `article_search.py` | ER и инфологическая модель для [postgresql-article-search](../../data-engineering/postgresql-article-search) |
 | `cave_schema.py` | ER и инфологическая модель для [postgresql-cave-schema](../../data-engineering/postgresql-cave-schema) |
 | `flat_manager.py` | схема БД и модель классов для [flat-collection-manager](../../java/flat-collection-manager) |
-| `area_checker.py` | архитектура [web-area-checker](../../java/web-area-checker) |
+| `area_checker.py` | архитектура и области попадания [web-area-checker](../../java/web-area-checker) |
 | `svgkit.py` | общие примитивы: таблица, связь, ромб, легенда, встраивание шрифтов |
 
 ## Запуск
 
-Шрифты Onest и Martian Mono встраиваются в SVG подмножеством, поэтому картинка выглядит одинаково на GitHub и локально.
-
 ```bash
-npm i --prefix /tmp/fonts @fontsource/onest @fontsource/martian-mono
 pip install fonttools brotli
 cd tools/diagrams
-FONT_DIR=/tmp/fonts/node_modules python cave_schema.py
+python cave_schema.py
 ```
 
-Каждый скрипт перезаписывает файлы в папке `docs/` своего проекта.
+Каждый скрипт перезаписывает файлы в папке `docs/` своего проекта. Шрифты Pacifico, Anonymous Pro и Bangers берутся из [`tools/poster/fonts`](../poster/fonts) и встраиваются в SVG подмножеством, поэтому картинка выглядит одинаково на GitHub и локально. Цвета сцены и карточек взяты с обложек проектов, графики в том же стиле рисует [`tools/poster`](../poster).
